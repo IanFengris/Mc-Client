@@ -2,6 +2,12 @@
   "required": true,
   "package": "io.github.ianfengris.mcclient.mixin",
   "compatibilityLevel": "JAVA_${java}",
-  "client": [],
+  "client": [
+    "reconnect.ConnectScreenMixin",
+    "reconnect.DisconnectedScreenMixin",
+    "zoom.FovMixin",
+    "zoom.HandMixin",
+    "zoom.MouseHandlerMixin"
+  ],
   "injectors": { "defaultRequire": 1 }
 }

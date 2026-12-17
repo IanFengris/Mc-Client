@@ -1,4 +1,16 @@
 {
   "mcclient.menu.title": "McClient",
-  "mcclient.menu.key": "Menu key"
+  "mcclient.menu.key": "Menu key",
+  "mcclient.zoom": "Zoom",
+  "mcclient.zoom.key": "Zoom key",
+  "mcclient.zoom.strength": "Zoom strength",
+  "mcclient.zoom.smooth": "Smooth transition",
+  "mcclient.zoom.slowMouse": "Slower mouse while zoomed",
+  "mcclient.zoom.hideHand": "Hide hand while zoomed",
+  "mcclient.reconnect": "Reconnect",
+  "mcclient.reconnect.auto": "Reconnect automatically",
+  "mcclient.reconnect.delay": "Delay in seconds",
+  "mcclient.reconnect.button": "Reconnect",
+  "mcclient.reconnect.countdown": "Reconnect (%s)",
+  "mcclient.reconnect.cancel": "Cancel auto-reconnect"
 }
