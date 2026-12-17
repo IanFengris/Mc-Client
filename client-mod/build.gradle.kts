@@ -14,7 +14,7 @@ dependencies {
     modImplementation("net.fabricmc:fabric-loader:${sc.properties["deps.fabric_loader"]}")
 
     // Only the Fabric API modules the mod uses; they are packed into the jar.
-    for (name in listOf("fabric-api-base", "fabric-lifecycle-events-v1")) {
+    for (name in listOf("fabric-api-base", "fabric-lifecycle-events-v1", "fabric-resource-loader-v0")) {
         val module = fabricApi.module(name, sc.properties["deps.fabric_api"])
         modImplementation(module)
         include(module)
