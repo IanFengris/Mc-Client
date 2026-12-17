@@ -20,6 +20,11 @@ public class Module {
         return Component.translatable("mcclient." + id);
     }
 
+    /** One line for the card in the menu. */
+    public Component description() {
+        return Component.translatable("mcclient.module." + id + ".description");
+    }
+
     /** Whether the settings screen offers to put all numbers back to their defaults. */
     public boolean hasResetButton() {
         return false;

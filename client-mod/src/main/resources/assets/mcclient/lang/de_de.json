@@ -1,6 +1,13 @@
 {
   "mcclient.menu.title": "McClient",
   "mcclient.menu.key": "Menü-Taste",
+  "mcclient.module.itemphysics.description": "Items liegen flach",
+  "mcclient.module.particles.description": "Weniger oder keine Partikel",
+  "mcclient.module.ownnametag.description": "Deinen Namen sehen",
+  "mcclient.module.viewmodel.description": "Hände verschieben und skalieren",
+  "mcclient.module.zoom.description": "Zoomen bei gehaltener Taste",
+  "mcclient.module.reconnect.description": "Nach Abbruch neu beitreten",
+  "mcclient.menu.settings": "Einstellungen: %s",
   "mcclient.itemphysics": "Item-Physik",
   "mcclient.itemphysics.speed": "Drehtempo",
   "mcclient.particles": "Partikel",

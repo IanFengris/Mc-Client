@@ -1,18 +1,31 @@
 package io.github.ianfengris.mcclient.gui;
 
 import io.github.ianfengris.mcclient.Platform;
+import io.github.ianfengris.mcclient.gui.theme.Theme;
+import io.github.ianfengris.mcclient.gui.widget.Canvas;
+import io.github.ianfengris.mcclient.gui.widget.ModuleCard;
+import io.github.ianfengris.mcclient.gui.widget.StyledButton;
+import io.github.ianfengris.mcclient.gui.widget.ToggleSwitch;
 import io.github.ianfengris.mcclient.module.Module;
 import io.github.ianfengris.mcclient.module.Modules;
-import net.minecraft.client.gui.components.Button;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 
-/** The Right-Shift menu: one tile per module to switch it on or off, plus a button for its settings. */
+/** The Right-Shift menu: one card per module with its switch and settings button. */
 public final class ModuleGridScreen extends ModScreen {
-    private static final int COLUMNS = 3;
-    private static final int TILE_WIDTH = 110;
-    private static final int GEAR_WIDTH = 20;
-    private static final int GAP = 6;
+    // shortcut: no scrolling; two columns fit 8 modules on the smallest window, add scrolling after that.
+    private static final int COLUMNS = 2;
+    private static final int PANEL_WIDTH = 400;
+    private static final int GAP = 4;
+    private static final int GEAR_SIZE = 14;
+    private static final int CONTROLS_WIDTH = ToggleSwitch.WIDTH + GAP + GEAR_SIZE;
+    private static final int KEY_WIDTH = 80;
+    private static final int DONE_WIDTH = 80;
+    private static final Component KEY_LABEL = Component.translatable("mcclient.menu.key");
+
+    private final List<ModuleCard> cards = new ArrayList<>();
 
     public ModuleGridScreen() {
         super(Component.translatable("mcclient.menu.title"), null);
@@ -20,32 +33,40 @@ public final class ModuleGridScreen extends ModScreen {
 
     @Override
     protected void init() {
-        addTitle();
-        int cellWidth = TILE_WIDTH + GEAR_WIDTH + GAP;
-        int left = (width - (COLUMNS * cellWidth - GAP)) / 2;
+        int rows = (Modules.ALL.size() + COLUMNS - 1) / COLUMNS;
+        layoutPanel(PANEL_WIDTH, rows * (ModuleCard.HEIGHT + GAP));
+        int cardWidth = (panelWidth - 2 * PADDING - (COLUMNS - 1) * GAP) / COLUMNS;
+        cards.clear();
         for (int i = 0; i < Modules.ALL.size(); i++) {
-            Module module = Modules.ALL.get(i);
-            int x = left + i % COLUMNS * cellWidth;
-            int y = 36 + i / COLUMNS * (20 + GAP);
-            addRenderableWidget(Button.builder(tileLabel(module), button -> {
-                module.enabled = !module.enabled;
-                button.setMessage(tileLabel(module));
-            }).bounds(x, y, TILE_WIDTH, 20).build());
-            if (!module.settings.isEmpty()) {
-                addRenderableWidget(Button.builder(Component.literal("⚙"),
-                                button -> Platform.setScreen(new ModuleSettingsScreen(module, this)))
-                        .bounds(x + TILE_WIDTH, y, GEAR_WIDTH, 20)
-                        .build());
-            }
+            int x = panelX + PADDING + i % COLUMNS * (cardWidth + GAP);
+            int y = panelY + HEADER + i / COLUMNS * (ModuleCard.HEIGHT + GAP);
+            addCard(Modules.ALL.get(i), x, y, cardWidth);
         }
-        addRenderableWidget(keyButton(Component.translatable("mcclient.menu.key"), MenuKey.SETTING,
-                width / 2 - 75, height - 52, 150));
-        addDoneButton();
+        int keyX = panelX + PADDING + font.width(KEY_LABEL) + PADDING;
+        addRenderableWidget(keyField(keyX, footerY() + 3, KEY_WIDTH, KEY_LABEL, MenuKey.SETTING));
+        addRenderableWidget(new StyledButton(panelX + panelWidth - PADDING - DONE_WIDTH, footerY(), DONE_WIDTH,
+                CommonComponents.GUI_DONE, true, this::onClose));
     }
 
-    private static Component tileLabel(Module module) {
-        return module.name().copy().append(": ")
-                .append(module.enabled ? CommonComponents.OPTION_ON : CommonComponents.OPTION_OFF);
+    private void addCard(Module module, int x, int y, int cardWidth) {
+        cards.add(new ModuleCard(module, x, y, cardWidth, CONTROLS_WIDTH));
+        int right = x + cardWidth - 6;
+        addRenderableWidget(new ToggleSwitch(right - ToggleSwitch.WIDTH, y + 6, module.name(), module.enabled,
+                on -> module.enabled = on));
+        if (!module.settings.isEmpty()) {
+            Component description = Component.translatable("mcclient.menu.settings", module.name());
+            addRenderableWidget(StyledButton.icon(right - CONTROLS_WIDTH, y + 5, GEAR_SIZE, "⚙", description,
+                    () -> Platform.setScreen(new ModuleSettingsScreen(module, this))));
+        }
+    }
+
+    @Override
+    void drawContent(Canvas canvas, Theme theme, int mouseX, int mouseY) {
+        super.drawContent(canvas, theme, mouseX, mouseY);
+        for (int i = 0; i < cards.size(); i++) {
+            cards.get(i).draw(canvas, theme, mouseX, mouseY);
+        }
+        canvas.text(KEY_LABEL, panelX + PADDING, footerY() + 6, theme.muted());
     }
 
     @Override
