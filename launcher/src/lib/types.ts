@@ -1,10 +1,13 @@
 /** Mirrors of the Rust structs. */
-export type Theme = 'dark' | 'light';
+export type Theme = 'system' | 'dark' | 'light';
 
 export interface Settings {
   language: string;
   theme: Theme;
-  accent: string;
+  /** Colour palette name, see styles/palettes.json. */
+  style: string;
+  /** Custom accent colour; null follows the palette. */
+  accent: string | null;
   background_image: string | null;
   data_dir: string | null;
   default_min_mem_mb: number;

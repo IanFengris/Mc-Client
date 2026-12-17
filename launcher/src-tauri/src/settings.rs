@@ -3,17 +3,23 @@
 use std::fs;
 use std::path::PathBuf;
 
-use serde::{Deserialize, Serialize};
+use serde::{Deserialize, Deserializer, Serialize};
 
 use crate::error::AppError;
 use crate::paths::{write_json, Paths};
 
 const MIN_MEMORY_MB: u32 = 256;
+const DEFAULT_STYLE: &str = "night";
+/// The palette names live only in the UI's palette file.
+const PALETTES_JSON: &str = include_str!("../../src/styles/palettes.json");
+/// The accent every settings file had before palettes existed; it was never a choice.
+const OLD_DEFAULT_ACCENT: &str = "#7c5cff";
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Theme {
     #[default]
+    System,
     Dark,
     Light,
 }
@@ -24,7 +30,12 @@ pub enum Theme {
 pub struct Settings {
     pub language: String,
     pub theme: Theme,
-    pub accent: String,
+    /// Name of a colour palette in `palettes.json`.
+    #[serde(deserialize_with = "known_style")]
+    pub style: String,
+    /// Custom accent colour as `#rrggbb`; `None` follows the palette.
+    #[serde(deserialize_with = "custom_accent")]
+    pub accent: Option<String>,
     pub background_image: Option<PathBuf>,
     /// `bootstrap.json` is the source of truth for this; the copy in `settings.json` is ignored.
     pub data_dir: Option<PathBuf>,
@@ -37,8 +48,9 @@ impl Default for Settings {
     fn default() -> Self {
         Self {
             language: "en".into(),
-            theme: Theme::Dark,
-            accent: "#7c5cff".into(),
+            theme: Theme::System,
+            style: DEFAULT_STYLE.into(),
+            accent: None,
             background_image: None,
             data_dir: None,
             default_min_mem_mb: 512,
@@ -46,6 +58,25 @@ impl Default for Settings {
             selected_instance: None,
         }
     }
+}
+
+/// Replaces an unknown palette name with the default.
+fn known_style<'de, D: Deserializer<'de>>(deserializer: D) -> Result<String, D::Error> {
+    let name = String::deserialize(deserializer)?;
+    let known = serde_json::from_str::<serde_json::Value>(PALETTES_JSON)
+        .is_ok_and(|palettes| palettes.get(&name).is_some());
+    Ok(if known { name } else { DEFAULT_STYLE.into() })
+}
+
+/// Keeps only real `#rrggbb` colours that the user chose.
+fn custom_accent<'de, D: Deserializer<'de>>(deserializer: D) -> Result<Option<String>, D::Error> {
+    let accent = Option::<String>::deserialize(deserializer)?;
+    Ok(accent.filter(|color| {
+        color.len() == 7
+            && color.starts_with('#')
+            && color[1..].chars().all(|c| c.is_ascii_hexdigit())
+            && !color.eq_ignore_ascii_case(OLD_DEFAULT_ACCENT)
+    }))
 }
 
 /// Reads the settings. A damaged file is kept as `settings.json.bak` and defaults are used.
@@ -118,6 +149,22 @@ mod tests {
         fs::write(paths.settings_file(), "not json").unwrap();
         assert_eq!(load(&paths).unwrap(), Settings::default());
         assert!(paths.settings_file().with_extension("json.bak").exists());
+    }
+
+    #[test]
+    fn old_and_odd_settings_files_load() {
+        let load_text = |text: &str| serde_json::from_str::<Settings>(text).unwrap();
+
+        let old = load_text(r##"{"language":"de","theme":"dark","accent":"#7c5cff"}"##);
+        assert_eq!(old.theme, Theme::Dark);
+        assert_eq!((old.style.as_str(), old.accent), ("night", None));
+
+        let chosen = load_text(r##"{"style":"onyx","accent":"#ff0000"}"##);
+        assert_eq!(chosen.style, "onyx");
+        assert_eq!(chosen.accent.as_deref(), Some("#ff0000"));
+
+        let odd = load_text(r##"{"style":"plaid","accent":"red"}"##);
+        assert_eq!((odd.style.as_str(), odd.accent), ("night", None));
     }
 
     #[test]

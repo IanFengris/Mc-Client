@@ -1,9 +1,11 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import Sidebar from './components/Sidebar.svelte';
+  import Toasts from './components/ui/Toasts.svelte';
   import { watchGames } from './lib/games.svelte';
   import { t } from './lib/i18n.svelte';
   import { app, loadApp, showError } from './lib/stores.svelte';
+  import { applyTheme, DEFAULT_LOOK } from './lib/theme';
   import Browse from './pages/Browse.svelte';
   import Content from './pages/Content.svelte';
   import Home from './pages/Home.svelte';
@@ -18,10 +20,9 @@
   });
 
   $effect(() => {
-    if (!app.settings) return;
+    if (!app.settings) return applyTheme(DEFAULT_LOOK);
     document.documentElement.lang = app.settings.language;
-    document.documentElement.dataset.theme = app.settings.theme;
-    document.documentElement.style.setProperty('--accent', app.settings.accent);
+    applyTheme(app.settings);
   });
 </script>
 
@@ -51,3 +52,5 @@
     {/if}
   </main>
 </div>
+
+<Toasts />
