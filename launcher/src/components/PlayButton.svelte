@@ -2,6 +2,7 @@
   import { games, isActive, play, stop } from '../lib/games.svelte';
   import { t } from '../lib/i18n.svelte';
   import type { Instance } from '../lib/types';
+  import Button from './ui/Button.svelte';
 
   let { instance, large = false }: { instance: Instance; large?: boolean } = $props();
 
@@ -10,15 +11,15 @@
 </script>
 
 <div class="flex flex-col items-center gap-1">
-  <button
-    class="cursor-pointer rounded-xl font-bold disabled:opacity-50 {large
-      ? 'px-16 py-4 text-2xl'
-      : 'px-4 py-1.5'} {active ? 'bg-red-600 text-white' : 'bg-(--accent) text-(--accent-text)'}"
+  <Button
+    variant={active ? 'danger' : 'primary'}
+    icon={active ? 'x' : 'play'}
+    {large}
     disabled={instance.kind === 'rust'}
     onclick={() => (active ? stop(instance.id) : play(instance.id))}
   >
     {t(active ? 'game.stop' : 'home.play')}
-  </button>
+  </Button>
   {#if instance.kind === 'rust'}
     <span class="text-xs text-(--muted)">{t('game.rustSoon')}</span>
   {:else if active && status.state === 'preparing'}

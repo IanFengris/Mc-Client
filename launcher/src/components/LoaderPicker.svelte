@@ -2,6 +2,7 @@
   import * as api from '../lib/api';
   import { t } from '../lib/i18n.svelte';
   import { LOADERS, type AppError, type Loader, type LoaderVersion } from '../lib/types';
+  import Select from './ui/Select.svelte';
 
   let {
     mcVersion,
@@ -40,14 +41,12 @@
   });
 </script>
 
-<label class="flex items-center justify-between">
-  {t('instances.loader')}
-  <select class="field" bind:value={loader.type} onchange={() => (loader.version = null)}>
-    {#each LOADERS as [id, name] (id)}
-      <option value={id}>{name}</option>
-    {/each}
-  </select>
-</label>
+<Select
+  label={t('instances.loader')}
+  options={LOADERS.map(([value, label]) => ({ value, label }))}
+  bind:value={() => loader.type, (value) => (loader.type = value as Loader['type'])}
+  onchange={() => (loader.version = null)}
+/>
 
 {#if type !== 'vanilla'}
   {#if loading}
@@ -55,13 +54,13 @@
   {:else if versions.length === 0}
     <p class="text-sm text-(--muted)">{t('instances.noBuilds', { version: mcVersion })}</p>
   {:else}
-    <label class="flex items-center justify-between">
-      {t('instances.loaderVersion')}
-      <select class="field" bind:value={loader.version}>
-        {#each versions as version (version.id)}
-          <option value={version.id}>{version.label}{version.recommended ? ' ★' : ''}</option>
-        {/each}
-      </select>
-    </label>
+    <Select
+      label={t('instances.loaderVersion')}
+      options={versions.map((version) => ({
+        value: version.id,
+        label: version.label + (version.recommended ? ' ★' : ''),
+      }))}
+      bind:value={() => loader.version ?? '', (value) => (loader.version = value)}
+    />
   {/if}
 {/if}

@@ -4,8 +4,14 @@
   import { t } from '../lib/i18n.svelte';
   import { app, loadInstances } from '../lib/stores.svelte';
   import type { AppError, Instance, Options } from '../lib/types';
+  import Button from './ui/Button.svelte';
+  import Modal from './ui/Modal.svelte';
+  import TextField from './ui/TextField.svelte';
+  import Toggle from './ui/Toggle.svelte';
 
-  let element: HTMLDialogElement;
+  const FORM_ID = 'options-form';
+
+  let visible = $state(false);
   let instance = $state<Instance | null>(null);
   let options = $state<Options | null>(null);
   // Text areas hold one entry per line.
@@ -35,7 +41,7 @@
     error = '';
     modAvailable = false;
     api.clientModAvailable(target.mc_version).then((available) => (modAvailable = available));
-    element.showModal();
+    visible = true;
   }
 
   async function chooseJava() {
@@ -73,67 +79,53 @@
         command_override: custom.trim() ? lines(custom) : null,
       });
       await loadInstances();
-      element.close();
+      visible = false;
     } catch (failure) {
       error = (failure as AppError).message;
     }
   }
 </script>
 
-<dialog
-  bind:this={element}
-  class="card m-auto max-h-[90vh] w-[36rem] overflow-auto text-(--text) backdrop:bg-black/60"
-  aria-label={t('options.title')}
->
+<Modal bind:open={visible} title="{t('options.title')}: {instance?.name ?? ''}">
   {#if options}
-    <form class="flex flex-col gap-3" onsubmit={save}>
-      <h2 class="text-lg font-bold">{t('options.title')}: {instance?.name}</h2>
-
+    <form id={FORM_ID} class="flex flex-col gap-3" onsubmit={save}>
       <div class="grid grid-cols-2 gap-3">
-        <label class="flex flex-col gap-1">
-          {t('settings.minMemory')}
-          <input
-            class="field"
-            type="number"
-            min="256"
-            bind:value={options.min_mem_mb}
-            placeholder={String(app.settings?.default_min_mem_mb)}
-          />
-        </label>
-        <label class="flex flex-col gap-1">
-          {t('settings.maxMemory')}
-          <input
-            class="field"
-            type="number"
-            min="256"
-            bind:value={options.max_mem_mb}
-            placeholder={String(app.settings?.default_max_mem_mb)}
-          />
-        </label>
-        <label class="flex flex-col gap-1">
-          {t('options.width')}
-          <input class="field" type="number" min="1" bind:value={options.width} placeholder="854" />
-        </label>
-        <label class="flex flex-col gap-1">
-          {t('options.height')}
-          <input
-            class="field"
-            type="number"
-            min="1"
-            bind:value={options.height}
-            placeholder="480"
-          />
-        </label>
+        <TextField
+          label={t('settings.minMemory')}
+          type="number"
+          min="256"
+          bind:value={options.min_mem_mb}
+          placeholder={String(app.settings?.default_min_mem_mb)}
+        />
+        <TextField
+          label={t('settings.maxMemory')}
+          type="number"
+          min="256"
+          bind:value={options.max_mem_mb}
+          placeholder={String(app.settings?.default_max_mem_mb)}
+        />
+        <TextField
+          label={t('options.width')}
+          type="number"
+          min="1"
+          bind:value={options.width}
+          placeholder="854"
+        />
+        <TextField
+          label={t('options.height')}
+          type="number"
+          min="1"
+          bind:value={options.height}
+          placeholder="480"
+        />
       </div>
-      <label>
-        <input type="checkbox" bind:checked={options.fullscreen} />
-        {t('options.fullscreen')}
-      </label>
+      <Toggle label={t('options.fullscreen')} bind:checked={options.fullscreen} />
       {#if canUseMod}
-        <label>
-          <input type="checkbox" bind:checked={options.client_mod} disabled={!modAvailable} />
-          {t('options.clientMod')}
-        </label>
+        <Toggle
+          label={t('options.clientMod')}
+          bind:checked={options.client_mod}
+          disabled={!modAvailable}
+        />
         {#if !modAvailable}
           <p class="text-sm text-(--muted)">
             {t('options.clientModMissing', { version: instance?.mc_version ?? '' })}
@@ -145,50 +137,26 @@
         <span class="min-w-0 flex-1 truncate">
           Java: {options.java_path ?? t('options.automatic')}
         </span>
-        <button class="button" type="button" onclick={chooseJava}>{t('settings.choose')}</button>
-        <button class="button" type="button" onclick={() => (options!.java_path = null)}>
-          {t('settings.reset')}
-        </button>
+        <Button onclick={chooseJava}>{t('settings.choose')}</Button>
+        <Button onclick={() => (options!.java_path = null)}>{t('settings.reset')}</Button>
       </div>
 
-      <label class="flex flex-col gap-1">
-        {t('options.jvmArgs')}
-        <textarea class="field font-mono text-xs" rows="3" bind:value={jvm}></textarea>
-      </label>
-      <label class="flex flex-col gap-1">
-        {t('options.gameArgs')}
-        <textarea class="field font-mono text-xs" rows="2" bind:value={game}></textarea>
-      </label>
-      <label class="flex flex-col gap-1">
-        {t('options.env')}
-        <textarea class="field font-mono text-xs" rows="2" bind:value={env} placeholder="NAME=value"
-        ></textarea>
-      </label>
-      <label class="flex flex-col gap-1">
-        {t('options.wrapper')}
-        <input class="field" bind:value={options.wrapper} />
-      </label>
-
-      <label class="flex flex-col gap-1">
-        {t('options.command')}
-        <textarea class="field font-mono text-xs" rows="8" bind:value={custom} wrap="off"
-        ></textarea>
-      </label>
+      <TextField label={t('options.jvmArgs')} rows={3} bind:value={jvm} />
+      <TextField label={t('options.gameArgs')} rows={2} bind:value={game} />
+      <TextField label={t('options.env')} rows={2} bind:value={env} placeholder="NAME=value" />
+      <TextField label={t('options.wrapper')} bind:value={options.wrapper} />
+      <TextField label={t('options.command')} rows={8} wrap="off" bind:value={custom} />
       <p class="text-sm text-(--muted)">{t('options.commandHint')}</p>
       <div class="flex gap-2">
-        <button class="button" type="button" onclick={generate}>{t('options.generate')}</button>
-        <button class="button" type="button" onclick={() => (custom = '')}>
-          {t('settings.reset')}
-        </button>
+        <Button onclick={generate}>{t('options.generate')}</Button>
+        <Button onclick={() => (custom = '')}>{t('settings.reset')}</Button>
       </div>
 
-      {#if error}<p class="text-red-500" role="alert">{error}</p>{/if}
-      <div class="flex justify-end gap-2">
-        <button class="button" type="button" onclick={() => element.close()}>
-          {t('dialog.cancel')}
-        </button>
-        <button class="button" type="submit">{t('dialog.save')}</button>
-      </div>
+      {#if error}<p class="text-(--danger)" role="alert">{error}</p>{/if}
     </form>
   {/if}
-</dialog>
+  {#snippet actions()}
+    <Button onclick={() => (visible = false)}>{t('dialog.abort')}</Button>
+    <Button variant="primary" type="submit" form={FORM_ID}>{t('dialog.save')}</Button>
+  {/snippet}
+</Modal>

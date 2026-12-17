@@ -30,7 +30,10 @@
     menu.showPopover();
     await tick();
     const left = Math.min(anchor?.left ?? event.clientX, window.innerWidth - menu.offsetWidth - 8);
-    const top = Math.min(anchor?.bottom ?? event.clientY, window.innerHeight - menu.offsetHeight - 8);
+    const top = Math.min(
+      anchor?.bottom ?? event.clientY,
+      window.innerHeight - menu.offsetHeight - 8,
+    );
     menu.style.left = `${Math.max(left, 8)}px`;
     menu.style.top = `${Math.max(top, 8)}px`;
     enabled()[0]?.focus();

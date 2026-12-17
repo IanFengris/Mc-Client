@@ -1,6 +1,9 @@
 <script lang="ts">
   import { t } from '../lib/i18n.svelte';
   import type { GameVersion } from '../lib/types';
+  import Select from './ui/Select.svelte';
+  import TextField from './ui/TextField.svelte';
+  import Toggle from './ui/Toggle.svelte';
 
   let { versions, selected = $bindable() }: { versions: GameVersion[]; selected: string } =
     $props();
@@ -23,19 +26,19 @@
 
 <div class="flex flex-col gap-1">
   <span>{t('instances.version')}</span>
-  <input
-    class="field"
+  <TextField
     bind:value={search}
     placeholder={t('instances.search')}
     aria-label={t('instances.search')}
   />
-  <select class="field" size="6" bind:value={selected} aria-label={t('instances.version')}>
-    {#each shown as version (version.id)}
-      <option value={version.id}>{version.id}</option>
-    {/each}
-  </select>
-  <div class="flex gap-4 text-sm">
-    <label><input type="checkbox" bind:checked={snapshots} /> {t('instances.snapshots')}</label>
-    <label><input type="checkbox" bind:checked={old} /> {t('instances.old')}</label>
+  <Select
+    size={6}
+    options={shown.map((version) => ({ value: version.id, label: version.id }))}
+    bind:value={selected}
+    aria-label={t('instances.version')}
+  />
+  <div class="flex gap-6 text-sm">
+    <Toggle label={t('instances.snapshots')} bind:checked={snapshots} />
+    <Toggle label={t('instances.old')} bind:checked={old} />
   </div>
 </div>
