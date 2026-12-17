@@ -2,6 +2,12 @@
 import { invoke } from '@tauri-apps/api/core';
 import type {
   AccountList,
+  Category,
+  ContentItem,
+  ContentKind,
+  ContentSource,
+  ContentUpdate,
+  SearchHit,
   DeviceCode,
   GameVersion,
   Instance,
@@ -45,3 +51,46 @@ export const stopInstance = (id: string) => invoke<void>('instance_stop', { id }
 export const previewCommand = (id: string) => invoke<string[]>('launch_command_preview', { id });
 export const setOptions = (id: string, options: Options) =>
   invoke<Instance>('instance_set_options', { id, options });
+
+export const curseforgeAvailable = () => invoke<boolean>('curseforge_available');
+export const searchContent = (
+  instanceId: string,
+  source: ContentSource,
+  kind: ContentKind,
+  query: string,
+  category: string | null,
+  offset: number,
+) => invoke<SearchHit[]>('content_search', { instanceId, source, kind, query, category, offset });
+export const contentCategories = (source: ContentSource, kind: ContentKind) =>
+  invoke<Category[]>('content_categories', { source, kind });
+export const installContent = (
+  instanceId: string,
+  source: ContentSource,
+  kind: ContentKind,
+  projectId: string,
+  world: string | null,
+) => invoke<string[]>('content_install', { instanceId, source, kind, projectId, world });
+export const updateContent = (instanceId: string, kind: ContentKind, update: ContentUpdate) =>
+  invoke<void>('content_update', {
+    instanceId,
+    kind,
+    source: update.source,
+    projectId: update.project_id,
+    fileName: update.file_name,
+  });
+export const listContent = (instanceId: string, kind: ContentKind) =>
+  invoke<ContentItem[]>('content_list', { instanceId, kind });
+export const setContentEnabled = (
+  instanceId: string,
+  kind: ContentKind,
+  fileName: string,
+  enabled: boolean,
+) => invoke<void>('content_set_enabled', { instanceId, kind, fileName, enabled });
+export const deleteContent = (instanceId: string, kind: ContentKind, fileName: string) =>
+  invoke<void>('content_delete', { instanceId, kind, fileName });
+export const addContentFiles = (instanceId: string, kind: ContentKind, files: string[]) =>
+  invoke<void>('content_add_files', { instanceId, kind, files });
+export const contentUpdates = (instanceId: string, kind: ContentKind) =>
+  invoke<ContentUpdate[]>('content_updates', { instanceId, kind });
+export const instanceWorlds = (instanceId: string) =>
+  invoke<string[]>('instance_worlds', { instanceId });

@@ -60,6 +60,12 @@
             {t('instances.logs')}
           </button>
           {#if instance.kind === 'java'}
+            <button
+              class="button"
+              onclick={() => ((app.contentFor = instance.id), (app.page = 'content'))}
+            >
+              {t('instances.content')}
+            </button>
             <button class="button" onclick={() => options.show(instance)}>
               {t('options.short')}
             </button>

@@ -115,3 +115,35 @@ export interface LogLine {
   thread: string;
   text: string;
 }
+
+export type ContentKind = 'mod' | 'resourcepack' | 'shader' | 'datapack';
+export type ContentSource = 'modrinth' | 'curseforge';
+
+export interface SearchHit {
+  project_id: string;
+  title: string;
+  author: string;
+  description: string;
+  icon_url: string | null;
+  downloads: number;
+  page_url: string;
+}
+
+export interface Category {
+  id: string;
+  name: string;
+}
+
+export interface ContentItem {
+  file_name: string;
+  enabled: boolean;
+  title: string;
+  version: string | null;
+  icon_url: string | null;
+}
+
+export interface ContentUpdate {
+  file_name: string;
+  source: ContentSource;
+  project_id: string;
+}

@@ -3,6 +3,7 @@
 mod app;
 mod auth;
 mod commands;
+mod content;
 mod error;
 mod http;
 mod instance;
@@ -48,6 +49,17 @@ pub fn run() {
             commands::launch::instance_stop,
             commands::launch::launch_command_preview,
             commands::launch::instance_set_options,
+            commands::content::curseforge_available,
+            commands::content::content_search,
+            commands::content::content_categories,
+            commands::content::content_install,
+            commands::content::content_update,
+            commands::content::content_list,
+            commands::content::content_set_enabled,
+            commands::content::content_delete,
+            commands::content::content_add_files,
+            commands::content::content_updates,
+            commands::content::instance_worlds,
         ])
         .run(tauri::generate_context!());
 

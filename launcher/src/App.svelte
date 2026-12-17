@@ -4,6 +4,8 @@
   import { watchGames } from './lib/games.svelte';
   import { t } from './lib/i18n.svelte';
   import { app, loadApp, showError } from './lib/stores.svelte';
+  import Browse from './pages/Browse.svelte';
+  import Content from './pages/Content.svelte';
   import Home from './pages/Home.svelte';
   import Instances from './pages/Instances.svelte';
   import Logs from './pages/Logs.svelte';
@@ -36,6 +38,10 @@
       <Home />
     {:else if app.page === 'instances'}
       <Instances />
+    {:else if app.page === 'browse'}
+      <Browse />
+    {:else if app.page === 'content'}
+      <Content />
     {:else if app.page === 'logs'}
       <Logs />
     {:else if app.page === 'settings'}
