@@ -19,9 +19,10 @@ public class Win {
 "@
 [Win]::SetProcessDPIAware() | Out-Null
 
-$pattern = "versions[\\/]+" + [regex]::Escape($Version) + "[\\/]"
+# Only games of this checkout, so work in another copy of the repository is left alone.
+$folder = (Join-Path (Split-Path $PSScriptRoot) "versions\$Version\").Replace('/', '\')
 $process = Get-CimInstance Win32_Process -Filter "name = 'java.exe' or name = 'javaw.exe'" |
-    Where-Object { $_.CommandLine -match $pattern } |
+    Where-Object { $_.CommandLine -and $_.CommandLine.Replace('\\', '\').Replace('/', '\').Contains($folder) } |
     ForEach-Object { Get-Process -Id $_.ProcessId } |
     Where-Object { $_.MainWindowHandle -ne 0 } | Select-Object -First 1
 if (-not $process) { "no game window for $Version"; exit 1 }

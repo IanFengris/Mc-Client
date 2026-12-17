@@ -13,3 +13,4 @@ run/
 src-tauri/gen/
 launcher/src-tauri/gen/
 launcher/src-tauri/resources/client-mod/*.jar
+.claude/
