@@ -1,4 +1,19 @@
 {
   "mcclient.menu.title": "McClient",
-  "mcclient.menu.key": "Menu key"
+  "mcclient.menu.key": "Menu key",
+  "mcclient.minimap": "Minimap",
+  "mcclient.minimap.size": "Size",
+  "mcclient.minimap.zoom": "Zoom",
+  "mcclient.minimap.right": "Right side",
+  "mcclient.minimap.bottom": "Bottom",
+  "mcclient.minimap.rotate": "Rotate with player",
+  "mcclient.minimap.coordinates": "Coordinates",
+  "mcclient.waypoints": "Waypoints",
+  "mcclient.waypoints.addKey": "Add waypoint",
+  "mcclient.waypoints.listKey": "Waypoint list",
+  "mcclient.waypoints.added": "Added %s (press %s to edit)",
+  "mcclient.waypoints.add": "Add here",
+  "mcclient.waypoints.delete": "Delete",
+  "mcclient.waypoints.name": "Name",
+  "mcclient.waypoints.empty": "No waypoints in this dimension"
 }

@@ -2,6 +2,6 @@
   "required": true,
   "package": "io.github.ianfengris.mcclient.mixin",
   "compatibilityLevel": "JAVA_${java}",
-  "client": [],
+  "client": ["waypoints.FovInvoker", "waypoints.HudMixin"],
   "injectors": { "defaultRequire": 1 }
 }

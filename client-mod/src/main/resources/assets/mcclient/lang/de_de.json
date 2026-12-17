@@ -1,4 +1,19 @@
 {
   "mcclient.menu.title": "McClient",
-  "mcclient.menu.key": "Menü-Taste"
+  "mcclient.menu.key": "Menü-Taste",
+  "mcclient.minimap": "Minikarte",
+  "mcclient.minimap.size": "Größe",
+  "mcclient.minimap.zoom": "Zoom",
+  "mcclient.minimap.right": "Rechte Seite",
+  "mcclient.minimap.bottom": "Unten",
+  "mcclient.minimap.rotate": "Mit Spieler drehen",
+  "mcclient.minimap.coordinates": "Koordinaten",
+  "mcclient.waypoints": "Wegpunkte",
+  "mcclient.waypoints.addKey": "Wegpunkt setzen",
+  "mcclient.waypoints.listKey": "Wegpunktliste",
+  "mcclient.waypoints.added": "%s hinzugefügt (%s zum Bearbeiten)",
+  "mcclient.waypoints.add": "Hier setzen",
+  "mcclient.waypoints.delete": "Löschen",
+  "mcclient.waypoints.name": "Name",
+  "mcclient.waypoints.empty": "Keine Wegpunkte in dieser Dimension"
 }
