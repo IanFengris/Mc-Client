@@ -67,7 +67,7 @@
   }
 
   input:checked::before {
-    background: #fff;
+    background: var(--accent-text);
     transform: translateX(18px);
   }
 </style>

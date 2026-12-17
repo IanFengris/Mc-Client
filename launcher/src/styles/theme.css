@@ -24,8 +24,11 @@
   );
   --hi: var(--s-accent-light);
   --style-accent: var(--s-accent-light);
+  --style-accent-text: var(--s-accent-light-text);
   /* "Match style". A custom accent is set inline by lib/theme.ts and wins over this. */
   --accent: var(--style-accent);
+  /* Readable text on the accent. */
+  --accent-text: var(--style-accent-text);
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   /* Only the dark theme shows stars. */
   --stars: none;
@@ -54,6 +57,7 @@
   --sky: linear-gradient(var(--s-top) 0%, var(--s-mid) 30%, var(--s-deep) 65%, var(--s-floor) 100%);
   --hi: var(--s-hi);
   --style-accent: var(--s-accent);
+  --style-accent-text: var(--s-accent-text);
   --stars: block;
 }
 
@@ -85,6 +89,7 @@
     );
     --hi: var(--s-hi);
     --style-accent: var(--s-accent);
+    --style-accent-text: var(--s-accent-text);
     --stars: block;
   }
 }
@@ -155,6 +160,7 @@ h2 {
   *::after {
     animation-duration: 0.01ms !important;
     animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
 }

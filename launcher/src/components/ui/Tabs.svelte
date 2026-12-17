@@ -4,7 +4,7 @@
     tabs,
     selected = $bindable(),
     label,
-  }: { tabs: { id: string; label: string }[]; selected?: string; label: string } = $props();
+  }: { tabs: { id: string; label: string }[]; selected: string; label: string } = $props();
 
   function move(event: KeyboardEvent) {
     const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];

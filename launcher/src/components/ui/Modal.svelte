@@ -19,9 +19,11 @@
   /** Wraps Tab around: the native dialog would let the focus leave the page in between. */
   function trapFocus(event: KeyboardEvent) {
     if (event.key !== 'Tab') return;
-    const focusable = dialog.querySelectorAll<HTMLElement>(
-      'a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled)',
-    );
+    const focusable = [
+      ...dialog.querySelectorAll<HTMLElement>(
+        'a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]',
+      ),
+    ].filter((element) => element.tabIndex >= 0);
     const [first, last] = [focusable[0], focusable[focusable.length - 1]];
     if (document.activeElement !== (event.shiftKey ? first : last)) return;
     event.preventDefault();

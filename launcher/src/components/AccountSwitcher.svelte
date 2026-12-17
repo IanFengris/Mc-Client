@@ -29,7 +29,7 @@
           <img class="size-8 rounded" src="https://mc-heads.net/avatar/{account.id}/32" alt="" />
         {:else}
           <span
-            class="flex size-8 shrink-0 items-center justify-center rounded bg-(--accent) font-bold text-white"
+            class="flex size-8 shrink-0 items-center justify-center rounded bg-(--accent) font-bold text-(--accent-text)"
             aria-hidden="true"
           >
             {account.name[0].toUpperCase()}

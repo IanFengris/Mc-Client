@@ -82,7 +82,7 @@
     overflow: hidden;
     isolation: isolate;
     border: 0;
-    color: #fff;
+    color: var(--accent-text);
     font-weight: 800;
     text-transform: uppercase;
     letter-spacing: 0.05em;

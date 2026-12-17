@@ -1,9 +1,18 @@
 <!-- Shows the messages of toast.svelte.ts. Mounted once, in App.svelte. -->
 <script lang="ts">
   import { toasts } from './toast.svelte';
+
+  let stack: HTMLDivElement;
+
+  // Modal dialogs lie in the top layer. Re-opening the popover puts the toasts above them.
+  $effect(() => {
+    if (!toasts.at(-1)) return;
+    if (stack.matches(':popover-open')) stack.hidePopover();
+    stack.showPopover();
+  });
 </script>
 
-<div class="stack" aria-live="polite">
+<div bind:this={stack} popover="manual" class="stack" aria-live="polite">
   {#each toasts as entry (entry.id)}
     <div class="toast {entry.kind}" role={entry.kind === 'error' ? 'alert' : 'status'}>
       {entry.message}
@@ -14,17 +23,26 @@
 <style>
   .stack {
     position: fixed;
-    z-index: 50;
+    inset: auto;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    overflow: visible;
     bottom: 16px;
     left: 50%;
     transform: translateX(-50%);
-    display: flex;
     flex-direction: column;
     align-items: center;
     gap: 8px;
     width: max-content;
     max-width: calc(100vw - 24px);
     pointer-events: none;
+  }
+
+  .stack:popover-open {
+    display: flex;
   }
 
   .toast {
