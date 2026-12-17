@@ -65,7 +65,7 @@ export async function updateSettings(patch: Partial<Settings>) {
 
 export function backgroundStyle(): string {
   const image = app.settings?.background_image;
-  if (!image)
-    return 'background: linear-gradient(135deg, var(--bg), color-mix(in srgb, var(--accent) 35%, var(--bg)))';
+  // Without an image the sky behind the page shows through.
+  if (!image) return '';
   return `background: center / cover url("${convertFileSrc(image)}")`;
 }

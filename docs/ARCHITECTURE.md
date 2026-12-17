@@ -28,6 +28,15 @@ Svelte UI (launcher/src)  <-- invoke() / events -->  Rust backend (launcher/src-
 `pages/` one file per page, `components/` reusable pieces, `lib/` API wrappers, stores and
 translation, `i18n/` the language files.
 
+- `styles/`: `palettes.json` (the colour palettes, also read by Rust) and `theme.css` (light, dark,
+  system). `lib/theme.ts` applies the settings to the page.
+- `components/ui/`: shared building blocks (Button, Modal, Select, ContextMenu, Icon, toast…).
+  Use them in every new page; see its README.
+- `components/settings/`: the parts of the Settings page.
+
+**Add a palette:** add an entry with the same keys to `styles/palettes.json` and `palette.<name>`
+to every file in `i18n/`.
+
 ## Data folder
 `%APPDATA%\McClient\data` (Windows), `~/.local/share/mcclient` (Linux). The user can move it;
 the chosen path is kept in `bootstrap.json` in the default folder.

@@ -11,9 +11,9 @@
 
 <div class="flex flex-col items-center gap-1">
   <button
-    class="cursor-pointer rounded-xl font-bold text-white disabled:opacity-50 {large
+    class="cursor-pointer rounded-xl font-bold disabled:opacity-50 {large
       ? 'px-16 py-4 text-2xl'
-      : 'px-4 py-1.5'} {active ? 'bg-red-600' : 'bg-(--accent)'}"
+      : 'px-4 py-1.5'} {active ? 'bg-red-600 text-white' : 'bg-(--accent) text-(--accent-text)'}"
     disabled={instance.kind === 'rust'}
     onclick={() => (active ? stop(instance.id) : play(instance.id))}
   >
