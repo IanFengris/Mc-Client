@@ -20,6 +20,11 @@ public class Module {
         return Component.translatable("mcclient." + id);
     }
 
+    /** Whether the settings screen offers to put all numbers back to their defaults. */
+    public boolean hasResetButton() {
+        return false;
+    }
+
     /** Runs once per game tick while the module is on. */
     public void tick(Minecraft client) {
     }

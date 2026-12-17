@@ -17,5 +17,22 @@
   "mcclient.particles.drips": "Tropfen",
   "mcclient.particles.bubbles": "Blasen",
   "mcclient.particles.enchanting": "Verzaubern",
-  "mcclient.particles.totem": "Totem"
+  "mcclient.particles.totem": "Totem",
+  "mcclient.settings.reset": "Zurücksetzen",
+  "mcclient.ownnametag": "Eigener Name",
+  "mcclient.viewmodel": "Handansicht",
+  "mcclient.viewmodel.mainX": "Haupt X",
+  "mcclient.viewmodel.offX": "Neben X",
+  "mcclient.viewmodel.mainY": "Haupt Y",
+  "mcclient.viewmodel.offY": "Neben Y",
+  "mcclient.viewmodel.mainZ": "Haupt Z",
+  "mcclient.viewmodel.offZ": "Neben Z",
+  "mcclient.viewmodel.mainScale": "Haupt Größe",
+  "mcclient.viewmodel.offScale": "Neben Größe",
+  "mcclient.viewmodel.mainRotationX": "Haupt Drehung X",
+  "mcclient.viewmodel.offRotationX": "Neben Drehung X",
+  "mcclient.viewmodel.mainRotationY": "Haupt Drehung Y",
+  "mcclient.viewmodel.offRotationY": "Neben Drehung Y",
+  "mcclient.viewmodel.mainRotationZ": "Haupt Drehung Z",
+  "mcclient.viewmodel.offRotationZ": "Neben Drehung Z"
 }

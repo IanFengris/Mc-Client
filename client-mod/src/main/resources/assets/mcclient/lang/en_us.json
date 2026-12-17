@@ -17,5 +17,22 @@
   "mcclient.particles.drips": "Drips",
   "mcclient.particles.bubbles": "Bubbles",
   "mcclient.particles.enchanting": "Enchanting",
-  "mcclient.particles.totem": "Totem"
+  "mcclient.particles.totem": "Totem",
+  "mcclient.settings.reset": "Reset",
+  "mcclient.ownnametag": "Own name tag",
+  "mcclient.viewmodel": "View model",
+  "mcclient.viewmodel.mainX": "Main X",
+  "mcclient.viewmodel.offX": "Off X",
+  "mcclient.viewmodel.mainY": "Main Y",
+  "mcclient.viewmodel.offY": "Off Y",
+  "mcclient.viewmodel.mainZ": "Main Z",
+  "mcclient.viewmodel.offZ": "Off Z",
+  "mcclient.viewmodel.mainScale": "Main size",
+  "mcclient.viewmodel.offScale": "Off size",
+  "mcclient.viewmodel.mainRotationX": "Main turn X",
+  "mcclient.viewmodel.offRotationX": "Off turn X",
+  "mcclient.viewmodel.mainRotationY": "Main turn Y",
+  "mcclient.viewmodel.offRotationY": "Off turn Y",
+  "mcclient.viewmodel.mainRotationZ": "Main turn Z",
+  "mcclient.viewmodel.offRotationZ": "Off turn Z"
 }

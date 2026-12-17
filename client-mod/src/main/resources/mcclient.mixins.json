@@ -5,7 +5,11 @@
   "client": [
     "itemphysics.ItemEntityRenderStateMixin",
     "itemphysics.ItemEntityRendererMixin",
-    "particles.ParticleEngineMixin"
+    "particles.ParticleEngineMixin",
+    "ownnametag.LivingEntityRendererMixin",
+    "viewmodel.ItemInHandMixin"
   ],
-  "injectors": { "defaultRequire": 1 }
+  "injectors": {
+    "defaultRequire": 1
+  }
 }
