@@ -1,0 +1,51 @@
+//! What the game needs to know about the player.
+
+use super::{microsoft, store, Account, AccountKind, AccountList};
+use crate::error::AppError;
+
+pub struct Session {
+    pub name: String,
+    pub uuid: String,
+    pub access_token: String,
+    pub user_type: &'static str,
+}
+
+/// Offline accounts are for development. Release builds also need an account that owns the game.
+fn offline_allowed(list: &AccountList) -> bool {
+    cfg!(debug_assertions)
+        || list
+            .accounts
+            .iter()
+            .any(|account| account.kind == AccountKind::Microsoft)
+}
+
+pub async fn create(
+    http: &reqwest::Client,
+    list: &AccountList,
+    account: &Account,
+) -> Result<Session, AppError> {
+    let name = account.name.clone();
+    let uuid = account.id.clone();
+    match account.kind {
+        AccountKind::Offline if !offline_allowed(list) => Err(AppError::Invalid(
+            "Add a Microsoft account that owns Minecraft before playing offline.".into(),
+        )),
+        AccountKind::Offline => Ok(Session {
+            name,
+            uuid,
+            access_token: "0".into(),
+            user_type: "legacy",
+        }),
+        AccountKind::Microsoft => {
+            let refresh_token = store::load(&account.id)?;
+            let (access_token, new_refresh) = microsoft::refresh(http, &refresh_token).await?;
+            store::save(&account.id, &new_refresh)?;
+            Ok(Session {
+                name,
+                uuid,
+                access_token,
+                user_type: "msa",
+            })
+        }
+    }
+}

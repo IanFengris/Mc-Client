@@ -70,6 +70,20 @@ pub async fn versions(
     Ok(list)
 }
 
+/// Where Fabric and Quilt publish the version JSON for one build.
+pub fn profile_url(loader: LoaderKind, mc_version: &str, build: &str) -> Result<String, AppError> {
+    let plain = |c: char| c.is_ascii_alphanumeric() || "._-+ ".contains(c);
+    if build.is_empty() || !mc_version.chars().chain(build.chars()).all(plain) {
+        return Err(AppError::Invalid("Invalid loader version.".into()));
+    }
+    let base = if loader == LoaderKind::Fabric {
+        FABRIC_URL
+    } else {
+        QUILT_URL
+    };
+    Ok(format!("{base}/{mc_version}/{build}/profile/json"))
+}
+
 fn parse_fabric_like(text: &str) -> Result<Vec<LoaderVersion>, AppError> {
     #[derive(Deserialize)]
     struct Entry {

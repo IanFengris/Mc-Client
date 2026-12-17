@@ -2,9 +2,12 @@
 
 pub mod microsoft;
 pub mod offline;
+pub mod session;
 pub mod store;
 
 use std::fs;
+
+pub use session::Session;
 
 use serde::{Deserialize, Serialize};
 

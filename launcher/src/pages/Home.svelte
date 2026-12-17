@@ -1,4 +1,5 @@
 <script lang="ts">
+  import PlayButton from '../components/PlayButton.svelte';
   import { t } from '../lib/i18n.svelte';
   import { app, backgroundStyle, updateSettings } from '../lib/stores.svelte';
   import { describe } from '../lib/types';
@@ -29,10 +30,7 @@
       {t('home.noInstance')}
     </button>
   {/if}
-  <button
-    class="rounded-xl bg-(--accent) px-16 py-4 text-2xl font-bold text-white disabled:opacity-50"
-    disabled
-  >
-    {t('home.play')}
-  </button>
+  {#if selected}
+    <PlayButton instance={selected} large />
+  {/if}
 </section>

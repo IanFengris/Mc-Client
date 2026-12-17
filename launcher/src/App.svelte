@@ -1,14 +1,19 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import Sidebar from './components/Sidebar.svelte';
+  import { watchGames } from './lib/games.svelte';
   import { t } from './lib/i18n.svelte';
-  import { app, loadApp } from './lib/stores.svelte';
+  import { app, loadApp, showError } from './lib/stores.svelte';
   import Home from './pages/Home.svelte';
   import Instances from './pages/Instances.svelte';
+  import Logs from './pages/Logs.svelte';
   import Placeholder from './pages/Placeholder.svelte';
   import Settings from './pages/Settings.svelte';
 
-  onMount(loadApp);
+  onMount(() => {
+    watchGames().catch(showError);
+    loadApp();
+  });
 
   $effect(() => {
     if (!app.settings) return;
@@ -31,6 +36,8 @@
       <Home />
     {:else if app.page === 'instances'}
       <Instances />
+    {:else if app.page === 'logs'}
+      <Logs />
     {:else if app.page === 'settings'}
       <Settings />
     {:else}

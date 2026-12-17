@@ -18,6 +18,7 @@ struct Bootstrap {
     data_dir: Option<PathBuf>,
 }
 
+#[derive(Clone)]
 pub struct Paths {
     default_root: PathBuf,
     custom_root: Option<PathBuf>,
@@ -65,6 +66,23 @@ impl Paths {
         self.root().join("cache")
     }
 
+    /// Version JSONs and client jars.
+    pub fn versions_dir(&self) -> PathBuf {
+        self.root().join("meta").join("versions")
+    }
+
+    pub fn libraries_dir(&self) -> PathBuf {
+        self.root().join("libraries")
+    }
+
+    pub fn assets_dir(&self) -> PathBuf {
+        self.root().join("assets")
+    }
+
+    pub fn java_dir(&self) -> PathBuf {
+        self.root().join("java")
+    }
+
     pub fn accounts_file(&self) -> PathBuf {
         self.root().join(ACCOUNTS_FILE)
     }
@@ -86,6 +104,18 @@ impl Paths {
         self.custom_root = custom_root;
         Ok(())
     }
+}
+
+/// Joins a path that came from the internet and refuses anything that leaves `base`.
+pub fn safe_join(base: &Path, relative: &str) -> Result<PathBuf, AppError> {
+    let path = Path::new(relative);
+    let plain = path
+        .components()
+        .all(|part| matches!(part, std::path::Component::Normal(_)));
+    if relative.is_empty() || !plain {
+        return Err(AppError::Invalid(format!("Unsafe file path: {relative}")));
+    }
+    Ok(base.join(path))
 }
 
 /// Writes through a temporary file so a crash can't leave a half-written file behind.

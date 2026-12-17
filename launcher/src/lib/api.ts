@@ -8,6 +8,7 @@ import type {
   InstanceSetup,
   Loader,
   LoaderVersion,
+  Options,
   Settings,
   SystemInfo,
 } from './types';
@@ -37,3 +38,10 @@ export const duplicateInstance = (id: string, name: string) =>
   invoke<Instance>('instance_duplicate', { id, name });
 export const deleteInstance = (id: string) => invoke<void>('instance_delete', { id });
 export const openInstanceFolder = (id: string) => invoke<void>('instance_open_folder', { id });
+
+export const launchInstance = (id: string) =>
+  invoke<{ shared_account: boolean }>('instance_launch', { id });
+export const stopInstance = (id: string) => invoke<void>('instance_stop', { id });
+export const previewCommand = (id: string) => invoke<string[]>('launch_command_preview', { id });
+export const setOptions = (id: string, options: Options) =>
+  invoke<Instance>('instance_set_options', { id, options });

@@ -1,10 +1,13 @@
 //! Instances: independent Minecraft installations.
 
+pub mod options;
+
 use std::fs;
 use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
 
+use self::options::Options;
 use crate::error::AppError;
 use crate::paths::{write_json, Paths};
 
@@ -58,6 +61,8 @@ pub struct Instance {
     pub last_played: Option<String>,
     #[serde(default)]
     pub playtime_secs: u64,
+    #[serde(default)]
+    pub options: Options,
 }
 
 impl Instance {
@@ -132,6 +137,7 @@ pub fn create(paths: &Paths, setup: Setup) -> Result<Instance, AppError> {
         created_at: chrono::Utc::now().to_rfc3339(),
         last_played: None,
         playtime_secs: 0,
+        options: Options::default(),
     };
     instance.apply(setup)?;
     fs::create_dir_all(dir(paths, &instance.id)?.join("minecraft"))?;

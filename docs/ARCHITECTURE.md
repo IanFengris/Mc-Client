@@ -20,6 +20,7 @@ Svelte UI (launcher/src)  <-- invoke() / events -->  Rust backend (launcher/src-
 | `auth/` | Offline and Microsoft accounts, see its README |
 | `instance/` | Instances and their folders |
 | `meta/` | Minecraft and loader version lists |
+| `launch/` | Downloads everything and starts the game, see its README |
 | `commands/` | Thin functions the UI can call |
 
 ## Frontend (`launcher/src`)

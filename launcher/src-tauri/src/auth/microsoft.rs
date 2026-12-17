@@ -100,6 +100,25 @@ pub async fn wait_for_login(
     ))
 }
 
+/// Gets a fresh Minecraft token. Returns it with the refresh token to store for next time.
+pub async fn refresh(http: &Client, refresh_token: &str) -> Result<(String, String), AppError> {
+    let form = [
+        ("grant_type", "refresh_token"),
+        ("client_id", client_id()?),
+        ("refresh_token", refresh_token),
+        ("scope", SCOPE),
+    ];
+    let response = http.post(TOKEN_URL).form(&form).send().await?;
+    if response.status().is_client_error() {
+        return Err(AppError::Invalid(
+            "The Microsoft login expired. Remove the account and sign in again.".into(),
+        ));
+    }
+    let microsoft: MicrosoftToken = response.error_for_status()?.json().await?;
+    let minecraft = minecraft_token(http, &microsoft.access_token).await?;
+    Ok((minecraft, microsoft.refresh_token))
+}
+
 /// Steps 3 to 7: trade the Microsoft token for the Minecraft profile.
 async fn finish_login(http: &Client, microsoft: MicrosoftToken) -> Result<Login, AppError> {
     let minecraft_token = minecraft_token(http, &microsoft.access_token).await?;

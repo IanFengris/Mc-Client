@@ -14,6 +14,12 @@ pub fn save(account_id: &str, refresh_token: &str) -> Result<(), AppError> {
     Ok(entry(account_id)?.set_secret(refresh_token.as_bytes())?)
 }
 
+pub fn load(account_id: &str) -> Result<String, AppError> {
+    let bytes = entry(account_id)?.get_secret()?;
+    String::from_utf8(bytes)
+        .map_err(|_| AppError::Invalid("The stored login is damaged. Sign in again.".into()))
+}
+
 pub fn delete(account_id: &str) -> Result<(), AppError> {
     match entry(account_id)?.delete_credential() {
         Ok(()) | Err(keyring::Error::NoEntry) => Ok(()),

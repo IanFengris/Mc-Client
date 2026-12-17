@@ -64,6 +64,7 @@ export interface Instance extends InstanceSetup {
   created_at: string;
   last_played: string | null;
   playtime_secs: number;
+  options: Options;
 }
 
 export interface GameVersion {
@@ -82,4 +83,35 @@ export function describe(instance: Instance): string {
   const kind = instance.kind === 'rust' ? 'Rust (Horizon)' : 'Java';
   const loader = LOADERS.find(([id]) => id === instance.loader.type)?.[1];
   return `${kind} · ${instance.mc_version} · ${loader}`;
+}
+
+export interface Options {
+  min_mem_mb: number | null;
+  max_mem_mb: number | null;
+  java_path: string | null;
+  jvm_args: string[];
+  game_args: string[];
+  command_override: string[] | null;
+  wrapper: string | null;
+  env: Record<string, string>;
+  width: number | null;
+  height: number | null;
+  fullscreen: boolean;
+}
+
+export interface GameStatus {
+  id: string;
+  state: 'preparing' | 'running' | 'stopped';
+  stage: string;
+  done: number;
+  total: number;
+  error: string | null;
+  exit_code: number | null;
+}
+
+export interface LogLine {
+  time: string;
+  level: string;
+  thread: string;
+  text: string;
 }

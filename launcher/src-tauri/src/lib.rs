@@ -6,6 +6,7 @@ mod commands;
 mod error;
 mod http;
 mod instance;
+mod launch;
 mod meta;
 mod paths;
 mod settings;
@@ -43,6 +44,10 @@ pub fn run() {
             commands::instances::instance_duplicate,
             commands::instances::instance_delete,
             commands::instances::instance_open_folder,
+            commands::launch::instance_launch,
+            commands::launch::instance_stop,
+            commands::launch::launch_command_preview,
+            commands::launch::instance_set_options,
         ])
         .run(tauri::generate_context!());
 

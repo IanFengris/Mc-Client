@@ -12,6 +12,8 @@ pub enum AppError {
     Network(#[from] reqwest::Error),
     #[error("The system credential store failed: {0}")]
     Keyring(#[from] keyring::Error),
+    #[error("A downloaded archive is damaged: {0}")]
+    Zip(#[from] zip::result::ZipError),
     #[error("{0}")]
     Invalid(String),
 }
@@ -23,6 +25,7 @@ impl AppError {
             AppError::Json(_) => "json",
             AppError::Network(_) => "network",
             AppError::Keyring(_) => "keyring",
+            AppError::Zip(_) => "zip",
             AppError::Invalid(_) => "invalid",
         }
     }

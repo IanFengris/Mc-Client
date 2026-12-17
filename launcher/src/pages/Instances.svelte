@@ -1,12 +1,16 @@
 <script lang="ts">
   import { confirm } from '@tauri-apps/plugin-dialog';
   import InstanceDialog from '../components/InstanceDialog.svelte';
+  import OptionsDialog from '../components/OptionsDialog.svelte';
+  import PlayButton from '../components/PlayButton.svelte';
   import * as api from '../lib/api';
+  import { isActive, openLogs } from '../lib/games.svelte';
   import { t } from '../lib/i18n.svelte';
   import { app, loadInstances, showError } from '../lib/stores.svelte';
   import { describe, type Instance } from '../lib/types';
 
   let dialog: InstanceDialog;
+  let options: OptionsDialog;
   let busy = $state('');
 
   async function run(instance: Instance, action: () => Promise<unknown>) {
@@ -50,7 +54,16 @@
           <h2 class="truncate font-bold">{instance.name}</h2>
           <p class="text-sm text-(--muted)">{describe(instance)}</p>
         </div>
+        <PlayButton {instance} />
         <div class="flex flex-wrap gap-2 text-sm">
+          <button class="button" onclick={() => openLogs(instance.id)}>
+            {t('instances.logs')}
+          </button>
+          {#if instance.kind === 'java'}
+            <button class="button" onclick={() => options.show(instance)}>
+              {t('options.short')}
+            </button>
+          {/if}
           <button class="button" onclick={() => dialog.show(instance)}>
             {t('instances.editShort')}
           </button>
@@ -63,7 +76,11 @@
           <button class="button" disabled={busy !== ''} onclick={() => duplicate(instance)}>
             {t('instances.clone')}
           </button>
-          <button class="button" disabled={busy !== ''} onclick={() => remove(instance)}>
+          <button
+            class="button"
+            disabled={busy !== '' || isActive(instance.id)}
+            onclick={() => remove(instance)}
+          >
             {t('instances.delete')}
           </button>
         </div>
@@ -73,3 +90,4 @@
 </section>
 
 <InstanceDialog bind:this={dialog} />
+<OptionsDialog bind:this={options} />

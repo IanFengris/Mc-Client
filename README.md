@@ -6,7 +6,8 @@ A Minecraft launcher written in Rust (Tauri + Svelte), with an optional in-game 
 Not an official Minecraft product. Not approved by or associated with Mojang, Microsoft or Prism Launcher.
 
 ## Status
-Under construction. The full roadmap is in [docs/PLAN.md](docs/PLAN.md), the code layout in
+Under construction. Accounts, instances and launching (Vanilla, Fabric, Quilt, Forge) work.
+The full roadmap is in [docs/PLAN.md](docs/PLAN.md), the code layout in
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Build

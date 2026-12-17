@@ -1,0 +1,219 @@
+//! Commands for starting and stopping instances.
+
+use serde::Serialize;
+use tauri::{AppHandle, Emitter, Manager, State};
+
+use crate::auth::{self, session};
+use crate::error::AppError;
+use crate::instance::{self, options::Options, Instance, Kind};
+use crate::launch::{log_parser::LogLine, process, Job};
+use crate::settings;
+use crate::state::{AppState, Running};
+
+#[derive(Clone, Serialize)]
+struct Status<'a> {
+    id: &'a str,
+    /// `preparing`, `running` or `stopped`.
+    state: &'a str,
+    stage: &'a str,
+    done: usize,
+    total: usize,
+    error: Option<String>,
+    exit_code: Option<i32>,
+}
+
+#[derive(Clone, Serialize)]
+struct Lines<'a> {
+    id: &'a str,
+    lines: Vec<LogLine>,
+}
+
+#[derive(Serialize)]
+pub struct Started {
+    /// Another running game already uses this account.
+    shared_account: bool,
+}
+
+fn status(app: &AppHandle, status: Status<'_>) {
+    // The window may already be closed; then there is nobody to tell.
+    let _ = app.emit("game://status", status);
+}
+
+fn progress(app: &AppHandle, id: &str, state: &str, stage: &str, done: usize, total: usize) {
+    status(
+        app,
+        Status {
+            id,
+            state,
+            stage,
+            done,
+            total,
+            error: None,
+            exit_code: None,
+        },
+    );
+}
+
+#[tauri::command]
+pub async fn instance_launch(app: AppHandle, id: String) -> Result<Started, AppError> {
+    let state = app.state::<AppState>();
+    let (instance, accounts) = {
+        let paths = state.paths();
+        (instance::get(&paths, &id)?, auth::load(&paths)?)
+    };
+    if instance.kind == Kind::Rust {
+        return Err(AppError::Invalid(
+            "Rust instances can't be started yet.".into(),
+        ));
+    }
+    let account = accounts
+        .accounts
+        .iter()
+        .find(|account| Some(&account.id) == accounts.selected.as_ref())
+        .cloned()
+        .ok_or_else(|| AppError::Invalid("Add an account before playing.".into()))?;
+
+    let (stop, stopped) = tokio::sync::oneshot::channel();
+    let shared_account = {
+        let mut running = state.running();
+        if running.contains_key(&id) {
+            return Err(AppError::Invalid(
+                "This instance is already running.".into(),
+            ));
+        }
+        let shared = running.values().any(|game| game.account_id == account.id);
+        let account_id = account.id.clone();
+        running.insert(
+            id.clone(),
+            Running {
+                account_id,
+                stop: Some(stop),
+            },
+        );
+        shared
+    };
+
+    let handle = app.clone();
+    tauri::async_runtime::spawn(async move {
+        let result = play(&handle, instance, accounts, account, stopped).await;
+        handle.state::<AppState>().running().remove(&id);
+        let (error, exit_code) = match result {
+            Ok(code) => (None, code),
+            Err(error) => (Some(error.to_string()), None),
+        };
+        status(
+            &handle,
+            Status {
+                id: &id,
+                state: "stopped",
+                stage: "",
+                done: 0,
+                total: 0,
+                error,
+                exit_code,
+            },
+        );
+    });
+    Ok(Started { shared_account })
+}
+
+/// Prepares and runs one game. Returns `None` if it was stopped while preparing.
+async fn play(
+    app: &AppHandle,
+    mut instance: Instance,
+    accounts: auth::AccountList,
+    account: auth::Account,
+    mut stopped: tokio::sync::oneshot::Receiver<()>,
+) -> Result<Option<i32>, AppError> {
+    let state = app.state::<AppState>();
+    let id = instance.id.clone();
+    let paths = state.paths().clone();
+    let settings = settings::load(&paths)?;
+    progress(app, &id, "preparing", "account", 0, 0);
+
+    let report = |stage: &str, done, total| progress(app, &id, "preparing", stage, done, total);
+    let prepare = async {
+        let session = session::create(&state.http, &accounts, &account).await?;
+        let job = Job {
+            http: &state.http,
+            paths: &paths,
+            instance: &instance,
+            progress: &report,
+        };
+        // Two launches must not write the same shared files at once.
+        let _installing = state.install.lock().await;
+        let prepared = job.prepare(&settings, &session).await?;
+        Ok::<_, AppError>((prepared, session.access_token))
+    };
+    let (prepared, secret) = tokio::select! {
+        result = prepare => result?,
+        _ = &mut stopped => return Ok(None),
+    };
+
+    progress(app, &id, "running", "", 0, 0);
+    let started = std::time::Instant::now();
+    let extras = process::Extras {
+        wrapper: instance.options.wrapper.as_deref(),
+        env: &instance.options.env,
+        secret: &secret,
+    };
+    let code = process::run(prepared, extras, stopped, |lines| {
+        let _ = app.emit("game://log", Lines { id: &id, lines });
+    })
+    .await?;
+
+    // Read again: the user may have edited the instance while playing.
+    let paths = state.paths();
+    instance = instance::get(&paths, &id)?;
+    instance.playtime_secs += started.elapsed().as_secs();
+    instance.last_played = Some(chrono::Utc::now().to_rfc3339());
+    instance::save(&paths, &instance)?;
+    Ok(Some(code))
+}
+
+#[tauri::command]
+pub fn instance_stop(state: State<'_, AppState>, id: String) {
+    if let Some(stop) = state
+        .running()
+        .get_mut(&id)
+        .and_then(|game| game.stop.take())
+    {
+        // Fails only if the game has just exited on its own.
+        let _ = stop.send(());
+    }
+}
+
+#[tauri::command]
+pub async fn launch_command_preview(app: AppHandle, id: String) -> Result<Vec<String>, AppError> {
+    let state = app.state::<AppState>();
+    let paths = state.paths().clone();
+    let instance = instance::get(&paths, &id)?;
+    let job = Job {
+        http: &state.http,
+        paths: &paths,
+        instance: &instance,
+        progress: &|_, _, _| {},
+    };
+    job.preview().await
+}
+
+#[tauri::command]
+pub fn instance_set_options(
+    state: State<'_, AppState>,
+    id: String,
+    options: Options,
+) -> Result<Instance, AppError> {
+    let memory = (options.min_mem_mb, options.max_mem_mb);
+    if let (Some(min), Some(max)) = memory {
+        if min > max {
+            return Err(AppError::Invalid(
+                "Maximum memory must not be smaller than minimum memory.".into(),
+            ));
+        }
+    }
+    let paths = state.paths();
+    let mut instance = instance::get(&paths, &id)?;
+    instance.options = options;
+    instance::save(&paths, &instance)?;
+    Ok(instance)
+}
