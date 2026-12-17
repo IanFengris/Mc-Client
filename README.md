@@ -6,8 +6,15 @@ A Minecraft launcher written in Rust (Tauri + Svelte), with an optional in-game 
 Not an official Minecraft product. Not approved by or associated with Mojang, Microsoft or Prism Launcher.
 
 ## Status
-Under construction. Accounts, instances and launching (Vanilla, Fabric, Quilt, Forge) work.
-The full roadmap is in [docs/PLAN.md](docs/PLAN.md), the code layout in
+**Works:** offline accounts, instances, launching Vanilla, Fabric, Quilt and Forge, live logs,
+several games at once, start settings, Modrinth search and install, mod management, English/German.
+
+**Built but untested** (needs your own keys): Microsoft login, CurseForge.
+
+**Not built yet:** import/export and modpacks, screenshots, skins, server list, Discord status,
+auto-updater, Rust (Horizon) instances, the in-game client mod. Linux has not been tried.
+
+The roadmap is in [docs/PLAN.md](docs/PLAN.md), the code layout in
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Build
