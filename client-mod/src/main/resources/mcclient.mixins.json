@@ -2,6 +2,9 @@
   "required": true,
   "package": "io.github.ianfengris.mcclient.mixin",
   "compatibilityLevel": "JAVA_${java}",
-  "client": [],
+  "client": [
+    "ownnametag.LivingEntityRendererMixin",
+    "viewmodel.ItemInHandMixin"
+  ],
   "injectors": { "defaultRequire": 1 }
 }

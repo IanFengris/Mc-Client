@@ -29,6 +29,20 @@ final class ModuleSettingsScreen extends ModScreen {
             add(module.settings.get(i), x, 36 + i / 2 * 24);
         }
         addDoneButton();
+        if (module.hasResetButton()) {
+            addRenderableWidget(Button.builder(Component.translatable("mcclient.settings.reset"), button -> reset())
+                    .bounds(width / 2 + 79, height - 28, 75, 20)
+                    .build());
+        }
+    }
+
+    private void reset() {
+        for (Setting setting : module.settings) {
+            if (setting instanceof NumberSetting number) {
+                number.reset();
+            }
+        }
+        rebuildWidgets();
     }
 
     private void add(Setting setting, int x, int y) {
