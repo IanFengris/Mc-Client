@@ -8,6 +8,10 @@ pub enum AppError {
     Io(#[from] std::io::Error),
     #[error("A data file has an unexpected format: {0}")]
     Json(#[from] serde_json::Error),
+    #[error("Could not reach the server: {0}. Check your internet connection.")]
+    Network(#[from] reqwest::Error),
+    #[error("The system credential store failed: {0}")]
+    Keyring(#[from] keyring::Error),
     #[error("{0}")]
     Invalid(String),
 }
@@ -17,6 +21,8 @@ impl AppError {
         match self {
             AppError::Io(_) => "io",
             AppError::Json(_) => "json",
+            AppError::Network(_) => "network",
+            AppError::Keyring(_) => "keyring",
             AppError::Invalid(_) => "invalid",
         }
     }

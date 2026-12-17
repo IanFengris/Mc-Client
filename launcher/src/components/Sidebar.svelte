@@ -2,6 +2,7 @@
   import { appName } from '../lib/app';
   import { t } from '../lib/i18n.svelte';
   import { app, PAGES } from '../lib/stores.svelte';
+  import AccountSwitcher from './AccountSwitcher.svelte';
 </script>
 
 <nav
@@ -20,4 +21,5 @@
       {t(`nav.${page}`)}
     </button>
   {/each}
+  <div class="mt-auto max-h-1/2 overflow-auto"><AccountSwitcher /></div>
 </nav>

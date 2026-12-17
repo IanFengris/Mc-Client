@@ -25,5 +25,18 @@
   "settings.systemMemory": "This computer has {total} MB.",
   "settings.data": "Data folder",
   "settings.dataHint": "Existing files are not moved when you change this folder.",
-  "error.dismiss": "Dismiss"
+  "error.dismiss": "Dismiss",
+  "accounts.add": "Add account",
+  "accounts.remove": "Remove {name}",
+  "accounts.confirmRemove": "Remove the account {name} from this launcher?",
+  "accounts.microsoft": "Microsoft",
+  "accounts.offline": "Offline",
+  "accounts.signInMicrosoft": "Sign in with Microsoft",
+  "accounts.noClientId": "This build has no Microsoft client ID, so only offline accounts work.",
+  "accounts.offlineName": "Player name",
+  "accounts.addOffline": "Add offline",
+  "accounts.enterCode": "Enter this code on the Microsoft website:",
+  "accounts.copyAndOpen": "Copy code and open browser",
+  "accounts.waiting": "Waiting for the login…",
+  "dialog.cancel": "Close"
 }

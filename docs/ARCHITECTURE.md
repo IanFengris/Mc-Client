@@ -16,6 +16,8 @@ Svelte UI (launcher/src)  <-- invoke() / events -->  Rust backend (launcher/src-
 | `paths.rs` | The only place that builds data folder paths |
 | `settings.rs` | Loads and saves `settings.json` |
 | `state.rs` | Data shared between commands |
+| `http.rs` | The shared HTTP client |
+| `auth/` | Offline and Microsoft accounts, see its README |
 | `commands/` | Thin functions the UI can call |
 
 ## Frontend (`launcher/src`)

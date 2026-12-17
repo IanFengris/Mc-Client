@@ -21,3 +21,20 @@ export interface AppError {
   code: string;
   message: string;
 }
+
+export interface Account {
+  id: string;
+  kind: 'microsoft' | 'offline';
+  name: string;
+  added_at: string;
+}
+
+export interface AccountList {
+  accounts: Account[];
+  selected: string | null;
+}
+
+export interface DeviceCode {
+  user_code: string;
+  verification_uri: string;
+}

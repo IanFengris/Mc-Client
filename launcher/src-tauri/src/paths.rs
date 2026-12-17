@@ -9,6 +9,7 @@ use crate::app::APP_NAME;
 use crate::error::AppError;
 
 const BOOTSTRAP_FILE: &str = "bootstrap.json";
+const ACCOUNTS_FILE: &str = "accounts.json";
 const SETTINGS_FILE: &str = "settings.json";
 
 /// Remembers where the user moved the data folder.
@@ -53,6 +54,10 @@ impl Paths {
 
     pub fn settings_file(&self) -> PathBuf {
         self.root().join(SETTINGS_FILE)
+    }
+
+    pub fn accounts_file(&self) -> PathBuf {
+        self.root().join(ACCOUNTS_FILE)
     }
 
     /// Moves the data folder. `None` goes back to the default. Existing files stay where they are.

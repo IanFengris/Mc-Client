@@ -1,7 +1,7 @@
 /** App-wide UI state. */
 import { convertFileSrc } from '@tauri-apps/api/core';
 import * as api from './api';
-import type { AppError, Settings, SystemInfo } from './types';
+import type { AccountList, AppError, Settings, SystemInfo } from './types';
 
 export const PAGES = ['home', 'instances', 'browse', 'skins', 'screenshots', 'settings'] as const;
 export type Page = (typeof PAGES)[number];
@@ -11,6 +11,7 @@ export const app = $state({
   settings: null as Settings | null,
   system: null as SystemInfo | null,
   error: '',
+  accounts: { accounts: [], selected: null } as AccountList,
 });
 
 export function showError(error: unknown) {
@@ -20,8 +21,23 @@ export function showError(error: unknown) {
 export async function loadApp() {
   try {
     [app.settings, app.system] = await Promise.all([api.getSettings(), api.getSystemInfo()]);
+    app.accounts = await api.listAccounts();
   } catch (error) {
     showError(error);
+  }
+}
+
+/** Runs an account command and shows the new list. Returns false if it failed. */
+export async function changeAccounts(
+  command: () => Promise<AccountList>,
+  onError: (message: string) => void = showError,
+): Promise<boolean> {
+  try {
+    app.accounts = await command();
+    return true;
+  } catch (error) {
+    onError((error as AppError)?.message ?? String(error));
+    return false;
   }
 }
 

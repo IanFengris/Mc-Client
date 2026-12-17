@@ -25,5 +25,18 @@
   "settings.systemMemory": "Dieser Computer hat {total} MB.",
   "settings.data": "Datenordner",
   "settings.dataHint": "Vorhandene Dateien werden beim Ändern nicht verschoben.",
-  "error.dismiss": "Schließen"
+  "error.dismiss": "Schließen",
+  "accounts.add": "Konto hinzufügen",
+  "accounts.remove": "{name} entfernen",
+  "accounts.confirmRemove": "Das Konto {name} aus diesem Launcher entfernen?",
+  "accounts.microsoft": "Microsoft",
+  "accounts.offline": "Offline",
+  "accounts.signInMicrosoft": "Mit Microsoft anmelden",
+  "accounts.noClientId": "Diese Version hat keine Microsoft-Client-ID, daher gehen nur Offline-Konten.",
+  "accounts.offlineName": "Spielername",
+  "accounts.addOffline": "Offline hinzufügen",
+  "accounts.enterCode": "Gib diesen Code auf der Microsoft-Seite ein:",
+  "accounts.copyAndOpen": "Code kopieren und Browser öffnen",
+  "accounts.waiting": "Warte auf die Anmeldung…",
+  "dialog.cancel": "Schließen"
 }
