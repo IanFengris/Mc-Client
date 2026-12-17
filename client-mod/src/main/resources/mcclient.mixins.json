@@ -7,7 +7,9 @@
     "itemphysics.ItemEntityRendererMixin",
     "particles.ParticleEngineMixin",
     "ownnametag.LivingEntityRendererMixin",
-    "viewmodel.ItemInHandMixin"
+    "viewmodel.ItemInHandMixin",
+    "waypoints.FovInvoker",
+    "waypoints.HudMixin"
   ],
   "injectors": {
     "defaultRequire": 1
