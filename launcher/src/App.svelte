@@ -1,0 +1,37 @@
+<script lang="ts">
+  import { onMount } from 'svelte';
+  import Sidebar from './components/Sidebar.svelte';
+  import { t } from './lib/i18n.svelte';
+  import { app, loadApp } from './lib/stores.svelte';
+  import Home from './pages/Home.svelte';
+  import Placeholder from './pages/Placeholder.svelte';
+  import Settings from './pages/Settings.svelte';
+
+  onMount(loadApp);
+
+  $effect(() => {
+    if (!app.settings) return;
+    document.documentElement.lang = app.settings.language;
+    document.documentElement.dataset.theme = app.settings.theme;
+    document.documentElement.style.setProperty('--accent', app.settings.accent);
+  });
+</script>
+
+<div class="flex h-screen">
+  <Sidebar />
+  <main class="flex-1 overflow-auto">
+    {#if app.error}
+      <div class="card m-4 flex items-center justify-between gap-4" role="alert">
+        <span class="select-text">{app.error}</span>
+        <button class="button" onclick={() => (app.error = '')}>{t('error.dismiss')}</button>
+      </div>
+    {/if}
+    {#if app.page === 'home'}
+      <Home />
+    {:else if app.page === 'settings'}
+      <Settings />
+    {:else}
+      <Placeholder />
+    {/if}
+  </main>
+</div>

@@ -1,6 +1,14 @@
-/target/
+target/
 **/*.rs.bk
 *.pdb
 .env
 .idea/
 .vscode/
+node_modules/
+dist/
+.gradle/
+build/
+run/
+*.log
+src-tauri/gen/
+launcher/src-tauri/gen/
