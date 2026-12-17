@@ -9,7 +9,12 @@
     "ownnametag.LivingEntityRendererMixin",
     "viewmodel.ItemInHandMixin",
     "waypoints.FovInvoker",
-    "waypoints.HudMixin"
+    "waypoints.HudMixin",
+    "reconnect.ConnectScreenMixin",
+    "reconnect.DisconnectedScreenMixin",
+    "zoom.FovMixin",
+    "zoom.HandMixin",
+    "zoom.MouseHandlerMixin"
   ],
   "injectors": {
     "defaultRequire": 1
