@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "io.github.ianfengris.mcclient",
+  "compatibilityLevel": "JAVA_${java}",
+  "client": [],
+  "injectors": { "defaultRequire": 1 }
+}

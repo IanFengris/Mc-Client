@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "mcclient",
+  "version": "${version}",
+  "name": "McClient",
+  "description": "In-game features of the McClient launcher",
+  "license": "GPL-3.0",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["io.github.ianfengris.mcclient.ClientMod"]
+  },
+  "mixins": ["mcclient.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.16",
+    "minecraft": "${minecraft}"
+  }
+}
