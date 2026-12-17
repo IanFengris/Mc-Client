@@ -147,5 +147,12 @@
   "palette.synthwave": "Synthwave",
   "palette.rose": "Rose",
   "palette.steel": "Stahl",
-  "palette.onyx": "Onyx"
+  "palette.onyx": "Onyx",
+  "dialog.remove": "Entfernen",
+  "home.recent": "Zuletzt gespielt",
+  "instances.export": "Exportieren (kommt bald)",
+  "instances.more": "Weitere Aktionen für {name}",
+  "instances.neverPlayed": "Noch nie gespielt",
+  "instances.lastPlayed": "Zuletzt gespielt am {date}",
+  "instances.playtime": "{hours} Std. {minutes} Min. gespielt"
 }

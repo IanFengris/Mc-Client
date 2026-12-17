@@ -58,7 +58,7 @@
   bind:open={asking}
   title={t('accounts.remove', { name: doomed?.name ?? '' })}
   message={t('accounts.confirmRemove', { name: doomed?.name ?? '' })}
-  confirmLabel={t('instances.delete')}
+  confirmLabel={t('dialog.remove')}
   danger
   onconfirm={remove}
 />
