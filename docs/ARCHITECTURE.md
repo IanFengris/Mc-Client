@@ -18,6 +18,8 @@ Svelte UI (launcher/src)  <-- invoke() / events -->  Rust backend (launcher/src-
 | `state.rs` | Data shared between commands |
 | `http.rs` | The shared HTTP client |
 | `auth/` | Offline and Microsoft accounts, see its README |
+| `instance/` | Instances and their folders |
+| `meta/` | Minecraft and loader version lists |
 | `commands/` | Thin functions the UI can call |
 
 ## Frontend (`launcher/src`)

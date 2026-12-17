@@ -4,6 +4,7 @@
   import { t } from './lib/i18n.svelte';
   import { app, loadApp } from './lib/stores.svelte';
   import Home from './pages/Home.svelte';
+  import Instances from './pages/Instances.svelte';
   import Placeholder from './pages/Placeholder.svelte';
   import Settings from './pages/Settings.svelte';
 
@@ -28,6 +29,8 @@
     {/if}
     {#if app.page === 'home'}
       <Home />
+    {:else if app.page === 'instances'}
+      <Instances />
     {:else if app.page === 'settings'}
       <Settings />
     {:else}

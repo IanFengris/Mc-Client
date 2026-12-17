@@ -5,6 +5,8 @@ mod auth;
 mod commands;
 mod error;
 mod http;
+mod instance;
+mod meta;
 mod paths;
 mod settings;
 mod state;
@@ -33,6 +35,14 @@ pub fn run() {
             commands::accounts::microsoft_login_available,
             commands::accounts::account_login_start,
             commands::accounts::account_login_cancel,
+            commands::instances::game_versions,
+            commands::instances::loader_versions,
+            commands::instances::instances_list,
+            commands::instances::instance_create,
+            commands::instances::instance_update,
+            commands::instances::instance_duplicate,
+            commands::instances::instance_delete,
+            commands::instances::instance_open_folder,
         ])
         .run(tauri::generate_context!());
 

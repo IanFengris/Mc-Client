@@ -9,6 +9,7 @@ export interface Settings {
   data_dir: string | null;
   default_min_mem_mb: number;
   default_max_mem_mb: number;
+  selected_instance: string | null;
 }
 
 export interface SystemInfo {
@@ -37,4 +38,48 @@ export interface AccountList {
 export interface DeviceCode {
   user_code: string;
   verification_uri: string;
+}
+
+export const LOADERS = [
+  ['vanilla', 'Vanilla'],
+  ['fabric', 'Fabric'],
+  ['quilt', 'Quilt'],
+  ['forge', 'Forge'],
+] as const;
+
+export interface Loader {
+  type: (typeof LOADERS)[number][0];
+  version: string | null;
+}
+
+export interface InstanceSetup {
+  name: string;
+  kind: 'java' | 'rust';
+  mc_version: string;
+  loader: Loader;
+}
+
+export interface Instance extends InstanceSetup {
+  id: string;
+  created_at: string;
+  last_played: string | null;
+  playtime_secs: number;
+}
+
+export interface GameVersion {
+  id: string;
+  type: 'release' | 'snapshot' | 'old_beta' | 'old_alpha';
+}
+
+export interface LoaderVersion {
+  id: string;
+  label: string;
+  recommended: boolean;
+}
+
+/** Short text such as "Java · 1.21.4 · Fabric". */
+export function describe(instance: Instance): string {
+  const kind = instance.kind === 'rust' ? 'Rust (Horizon)' : 'Java';
+  const loader = LOADERS.find(([id]) => id === instance.loader.type)?.[1];
+  return `${kind} · ${instance.mc_version} · ${loader}`;
 }

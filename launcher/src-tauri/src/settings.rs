@@ -30,6 +30,7 @@ pub struct Settings {
     pub data_dir: Option<PathBuf>,
     pub default_min_mem_mb: u32,
     pub default_max_mem_mb: u32,
+    pub selected_instance: Option<String>,
 }
 
 impl Default for Settings {
@@ -42,6 +43,7 @@ impl Default for Settings {
             data_dir: None,
             default_min_mem_mb: 512,
             default_max_mem_mb: 4096,
+            selected_instance: None,
         }
     }
 }

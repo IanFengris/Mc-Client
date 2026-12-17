@@ -56,6 +56,15 @@ impl Paths {
         self.root().join(SETTINGS_FILE)
     }
 
+    pub fn instances_dir(&self) -> PathBuf {
+        self.root().join("instances")
+    }
+
+    /// Downloaded version lists.
+    pub fn cache_dir(&self) -> PathBuf {
+        self.root().join("cache")
+    }
+
     pub fn accounts_file(&self) -> PathBuf {
         self.root().join(ACCOUNTS_FILE)
     }
