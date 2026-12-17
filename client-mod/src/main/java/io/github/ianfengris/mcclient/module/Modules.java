@@ -1,0 +1,12 @@
+package io.github.ianfengris.mcclient.module;
+
+import java.util.List;
+
+/** Every module, in the order the menu shows them. Add one line per feature. */
+public final class Modules {
+    public static final List<Module> ALL = List.of(
+    );
+
+    private Modules() {
+    }
+}
