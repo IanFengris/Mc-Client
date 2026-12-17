@@ -2,6 +2,10 @@
   "required": true,
   "package": "io.github.ianfengris.mcclient.mixin",
   "compatibilityLevel": "JAVA_${java}",
-  "client": [],
+  "client": [
+    "itemphysics.ItemEntityRenderStateMixin",
+    "itemphysics.ItemEntityRendererMixin",
+    "particles.ParticleEngineMixin"
+  ],
   "injectors": { "defaultRequire": 1 }
 }

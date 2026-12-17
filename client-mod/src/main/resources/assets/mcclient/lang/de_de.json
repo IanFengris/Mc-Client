@@ -1,4 +1,21 @@
 {
   "mcclient.menu.title": "McClient",
-  "mcclient.menu.key": "Menü-Taste"
+  "mcclient.menu.key": "Menü-Taste",
+  "mcclient.itemphysics": "Item-Physik",
+  "mcclient.itemphysics.speed": "Drehtempo",
+  "mcclient.particles": "Partikel",
+  "mcclient.particles.amount": "Menge (%)",
+  "mcclient.particles.blocks": "Blockabbau",
+  "mcclient.particles.explosions": "Explosionen",
+  "mcclient.particles.smoke": "Rauch",
+  "mcclient.particles.flames": "Flammen",
+  "mcclient.particles.rain": "Regenspritzer",
+  "mcclient.particles.potions": "Trankeffekte",
+  "mcclient.particles.crits": "Kritische Treffer",
+  "mcclient.particles.attacks": "Schwung & Schaden",
+  "mcclient.particles.portal": "Portal",
+  "mcclient.particles.drips": "Tropfen",
+  "mcclient.particles.bubbles": "Blasen",
+  "mcclient.particles.enchanting": "Verzaubern",
+  "mcclient.particles.totem": "Totem"
 }
