@@ -10,7 +10,7 @@ Not an official Minecraft product. Not approved by or associated with Mojang, Mi
 several games at once, start settings, Modrinth search and install, mod management, English/German.
 
 **In-game features** (Fabric and Quilt, Minecraft 1.21 to 26.4.1): Right Shift opens a menu with zoom,
-reconnect, item physics, particle settings, own name tag, view model, minimap and waypoints.
+reconnect, item physics, particle settings, own name tag and view model.
 See [client-mod/README.md](client-mod/README.md).
 
 **Built but untested** (needs your own keys): Microsoft login, CurseForge.

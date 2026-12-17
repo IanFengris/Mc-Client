@@ -8,8 +8,6 @@
     "particles.ParticleEngineMixin",
     "ownnametag.LivingEntityRendererMixin",
     "viewmodel.ItemInHandMixin",
-    "waypoints.FovInvoker",
-    "waypoints.HudMixin",
     "reconnect.ConnectScreenMixin",
     "reconnect.DisconnectedScreenMixin",
     "zoom.FovMixin",
