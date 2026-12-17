@@ -33,6 +33,7 @@ translation, `i18n/` the language files.
 - `components/ui/`: shared building blocks (Button, Modal, Select, ContextMenu, Icon, toast…).
   Use them in every new page; see its README.
 - `components/settings/`: the parts of the Settings page.
+- `components/instances/`: the instance card with its right-click menu.
 
 **Add a palette:** add an entry with the same keys to `styles/palettes.json` and `palette.<name>`
 to every file in `i18n/`.

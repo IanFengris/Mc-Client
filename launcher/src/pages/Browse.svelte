@@ -1,6 +1,13 @@
 <script lang="ts">
-  import { confirm } from '@tauri-apps/plugin-dialog';
   import { openUrl } from '@tauri-apps/plugin-opener';
+  import Button from '../components/ui/Button.svelte';
+  import Card from '../components/ui/Card.svelte';
+  import ConfirmDialog from '../components/ui/ConfirmDialog.svelte';
+  import EmptyState from '../components/ui/EmptyState.svelte';
+  import Select from '../components/ui/Select.svelte';
+  import Spinner from '../components/ui/Spinner.svelte';
+  import Tabs from '../components/ui/Tabs.svelte';
+  import TextField from '../components/ui/TextField.svelte';
   import * as api from '../lib/api';
   import { KINDS } from '../lib/content';
   import { t } from '../lib/i18n.svelte';
@@ -29,6 +36,9 @@
   let loading = $state(false);
   let more = $state(false);
   let curseforge = $state(false);
+  let askIris = $state(false);
+  // Instance that just got a shader and may need Iris.
+  let irisFor = '';
   let chosen = $state(app.settings?.selected_instance ?? '');
   // Only results of the newest search are shown.
   let latest = 0;
@@ -103,66 +113,75 @@
       );
       installed.push(hit.project_id);
       const fabricLike = target.loader.type === 'fabric' || target.loader.type === 'quilt';
-      if (kind === 'shader' && fabricLike && (await confirm(t('browse.needsIris')))) {
-        await api.installContent(target.id, 'modrinth', 'mod', 'iris', null);
+      if (kind === 'shader' && fabricLike) {
+        irisFor = target.id;
+        askIris = true;
       }
     } catch (error) {
       showError(error);
     }
     installing = installing.filter((id) => id !== hit.project_id);
   }
+
+  const installIris = () =>
+    api.installContent(irisFor, 'modrinth', 'mod', 'iris', null).catch(showError);
 </script>
 
 <section class="flex flex-col gap-3 p-6">
-  <h1 class="text-2xl font-bold">{t('nav.browse')}</h1>
+  <h1 class="text-2xl">{t('nav.browse')}</h1>
   {#if !instance}
-    <p class="text-(--muted)">{t('browse.needInstance')}</p>
+    <EmptyState icon="compass" title={t('browse.needInstance')}>
+      <Button onclick={() => (app.page = 'instances')}>{t('nav.instances')}</Button>
+    </EmptyState>
   {:else}
     <div class="flex flex-wrap items-center gap-2">
-      <select
-        class="field"
-        value={instance.id}
-        onchange={(e) => (chosen = e.currentTarget.value)}
+      <Select
         aria-label={t('nav.instances')}
-      >
-        {#each instances as option (option.id)}
-          <option value={option.id}>{option.name} · {describe(option)}</option>
-        {/each}
-      </select>
-      <select class="field" bind:value={source} aria-label={t('browse.source')}>
-        <option value="modrinth">Modrinth</option>
-        <option value="curseforge" disabled={!curseforge}>
-          CurseForge{curseforge ? '' : ` (${t('browse.noKey')})`}
-        </option>
-      </select>
-      {#each KINDS as value (value)}
-        <button
-          class="button {kind === value ? 'border-(--accent)! font-bold' : ''}"
-          aria-pressed={kind === value}
-          onclick={() => (kind = value)}
-        >
-          {t(`kind.${value}`)}
-        </button>
-      {/each}
+        value={instance.id}
+        options={instances.map((i) => ({ value: i.id, label: `${i.name} · ${describe(i)}` }))}
+        onchange={(id) => (chosen = id)}
+      />
+      <Select
+        aria-label={t('browse.source')}
+        bind:value={() => source, (value) => (source = value as ContentSource)}
+        options={[
+          { value: 'modrinth', label: 'Modrinth' },
+          {
+            value: 'curseforge',
+            label: `CurseForge${curseforge ? '' : ` (${t('browse.noKey')})`}`,
+            disabled: !curseforge,
+          },
+        ]}
+      />
+      <Tabs
+        label={t('nav.browse')}
+        tabs={KINDS.map((id) => ({ id, label: t(`kind.${id}`) }))}
+        bind:selected={() => kind, (value) => (kind = value as ContentKind)}
+      />
     </div>
     <div class="flex flex-wrap gap-2">
-      <input
-        class="field flex-1"
-        type="search"
-        bind:value={query}
-        placeholder={t('browse.search')}
-        aria-label={t('browse.search')}
+      <div class="min-w-48 flex-1">
+        <TextField
+          type="search"
+          bind:value={query}
+          placeholder={t('browse.search')}
+          aria-label={t('browse.search')}
+        />
+      </div>
+      <Select
+        aria-label={t('browse.category')}
+        bind:value={category}
+        options={[
+          { value: '', label: t('browse.allCategories') },
+          ...categories.map(({ id, name }) => ({ value: id, label: name })),
+        ]}
       />
-      <select class="field" bind:value={category} aria-label={t('browse.category')}>
-        <option value="">{t('browse.allCategories')}</option>
-        {#each categories as option (option.id)}
-          <option value={option.id}>{option.name}</option>
-        {/each}
-      </select>
       {#if kind === 'datapack'}
-        <select class="field" bind:value={world} aria-label={t('browse.world')}>
-          {#each worlds as name (name)}<option>{name}</option>{/each}
-        </select>
+        <Select
+          aria-label={t('browse.world')}
+          bind:value={world}
+          options={worlds.map((name) => ({ value: name, label: name }))}
+        />
       {/if}
     </div>
 
@@ -175,46 +194,58 @@
     <ul class="flex flex-col gap-2">
       {#each hits as hit (hit.project_id)}
         {@const done = installed.includes(hit.project_id)}
-        <li class="card flex items-center gap-3 p-3!">
-          {#if hit.icon_url}
-            <img class="size-14 rounded-lg" src={hit.icon_url} alt="" loading="lazy" />
-          {:else}
-            <div class="size-14 rounded-lg bg-(--bg)"></div>
-          {/if}
-          <div class="min-w-0 flex-1">
-            <h2 class="truncate font-bold">{hit.title}</h2>
-            <p class="truncate text-sm text-(--muted)">{hit.description}</p>
-            <p class="text-xs text-(--muted)">
-              {hit.author} · {t('browse.downloads', { count: hit.downloads.toLocaleString() })}
-            </p>
-          </div>
-          <button class="button" onclick={() => openUrl(hit.page_url).catch(showError)}>
-            {t('browse.page')}
-          </button>
-          <button
-            class="button"
-            onclick={() => install(hit)}
-            disabled={done ||
-              installing.includes(hit.project_id) ||
-              (kind === 'datapack' && !world)}
-          >
-            {t(
-              done
-                ? 'browse.installed'
-                : installing.includes(hit.project_id)
-                  ? 'browse.installing'
-                  : 'browse.install',
-            )}
-          </button>
+        <li>
+          <Card row lift>
+            {#if hit.icon_url}
+              <img class="size-14 rounded-xl" src={hit.icon_url} alt="" loading="lazy" />
+            {:else}
+              <div class="size-14 rounded-xl bg-(--glass)"></div>
+            {/if}
+            <div class="min-w-0 flex-1">
+              <h2 class="truncate normal-case! tracking-normal! text-base!">{hit.title}</h2>
+              <p class="truncate text-sm text-(--muted)">{hit.description}</p>
+              <p class="text-xs text-(--muted)">
+                {hit.author} · {t('browse.downloads', { count: hit.downloads.toLocaleString() })}
+              </p>
+            </div>
+            <Button
+              variant="ghost"
+              icon="external"
+              onclick={() => openUrl(hit.page_url).catch(showError)}
+            >
+              {t('browse.page')}
+            </Button>
+            <Button
+              icon={done ? 'check' : 'download'}
+              onclick={() => install(hit)}
+              disabled={done ||
+                installing.includes(hit.project_id) ||
+                (kind === 'datapack' && !world)}
+            >
+              {t(
+                done
+                  ? 'browse.installed'
+                  : installing.includes(hit.project_id)
+                    ? 'browse.installing'
+                    : 'browse.install',
+              )}
+            </Button>
+          </Card>
         </li>
       {/each}
     </ul>
     {#if loading}
-      <p role="status">{t('instances.loading')}</p>
+      <span class="self-center"><Spinner /></span>
     {:else if more}
-      <button class="button self-center" onclick={() => search(hits.length)}>
-        {t('browse.more')}
-      </button>
+      <Button class="self-center" onclick={() => search(hits.length)}>{t('browse.more')}</Button>
     {/if}
   {/if}
 </section>
+
+<ConfirmDialog
+  bind:open={askIris}
+  title="Iris"
+  message={t('browse.needsIris')}
+  confirmLabel={t('browse.install')}
+  onconfirm={installIris}
+/>
