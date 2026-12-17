@@ -85,6 +85,8 @@
   "options.width": "Window width",
   "options.height": "Window height",
   "options.fullscreen": "Fullscreen",
+  "options.clientMod": "In-game features (Right-Shift menu)",
+  "options.clientModMissing": "Not available for {version}.",
   "options.automatic": "automatic",
   "options.jvmArgs": "Extra Java arguments (one per line)",
   "options.gameArgs": "Extra game arguments (one per line)",

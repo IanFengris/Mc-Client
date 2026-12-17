@@ -49,6 +49,8 @@ export const launchInstance = (id: string) =>
   invoke<{ shared_account: boolean }>('instance_launch', { id });
 export const stopInstance = (id: string) => invoke<void>('instance_stop', { id });
 export const previewCommand = (id: string) => invoke<string[]>('launch_command_preview', { id });
+export const clientModAvailable = (mcVersion: string) =>
+  invoke<boolean>('client_mod_available', { mcVersion });
 export const setOptions = (id: string, options: Options) =>
   invoke<Instance>('instance_set_options', { id, options });
 

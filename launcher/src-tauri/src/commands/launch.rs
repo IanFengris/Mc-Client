@@ -4,6 +4,7 @@ use serde::Serialize;
 use tauri::{AppHandle, Emitter, Manager, State};
 
 use crate::auth::{self, session};
+use crate::client_mod;
 use crate::error::AppError;
 use crate::instance::{self, options::Options, Instance, Kind};
 use crate::launch::{log_parser::LogLine, process, Job};
@@ -132,12 +133,14 @@ async fn play(
     progress(app, &id, "preparing", "account", 0, 0);
 
     let report = |stage: &str, done, total| progress(app, &id, "preparing", stage, done, total);
+    let client_mod_dir = client_mod::dir(app);
     let prepare = async {
         let session = session::create(&state.http, &accounts, &account).await?;
         let job = Job {
             http: &state.http,
             paths: &paths,
             instance: &instance,
+            client_mod_dir: client_mod_dir.as_deref(),
             progress: &report,
         };
         // Two launches must not write the same shared files at once.
@@ -171,6 +174,12 @@ async fn play(
     Ok(Some(code))
 }
 
+/// Whether the in-game features exist for this Minecraft version.
+#[tauri::command]
+pub fn client_mod_available(app: AppHandle, mc_version: String) -> bool {
+    client_mod::dir(&app).is_some_and(|dir| client_mod::jar_for(&dir, &mc_version).is_some())
+}
+
 #[tauri::command]
 pub fn instance_stop(state: State<'_, AppState>, id: String) {
     if let Some(stop) = state
@@ -192,6 +201,7 @@ pub async fn launch_command_preview(app: AppHandle, id: String) -> Result<Vec<St
         http: &state.http,
         paths: &paths,
         instance: &instance,
+        client_mod_dir: None,
         progress: &|_, _, _| {},
     };
     job.preview().await

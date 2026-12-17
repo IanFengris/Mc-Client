@@ -6,7 +6,7 @@ use std::path::PathBuf;
 use serde::{Deserialize, Serialize};
 
 /// Empty fields mean "use the default".
-#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Options {
     pub min_mem_mb: Option<u32>,
@@ -22,4 +22,25 @@ pub struct Options {
     pub width: Option<u32>,
     pub height: Option<u32>,
     pub fullscreen: bool,
+    /// Load the in-game features (Right-Shift menu) on Fabric and Quilt.
+    pub client_mod: bool,
+}
+
+impl Default for Options {
+    fn default() -> Self {
+        Self {
+            min_mem_mb: None,
+            max_mem_mb: None,
+            java_path: None,
+            jvm_args: Vec::new(),
+            game_args: Vec::new(),
+            command_override: None,
+            wrapper: None,
+            env: BTreeMap::new(),
+            width: None,
+            height: None,
+            fullscreen: false,
+            client_mod: true,
+        }
+    }
 }

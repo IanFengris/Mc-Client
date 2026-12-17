@@ -14,6 +14,8 @@
   let env = $state('');
   let custom = $state('');
   let error = $state('');
+  let modAvailable = $state(false);
+  const canUseMod = $derived(['fabric', 'quilt'].includes(instance?.loader.type ?? ''));
 
   const lines = (text: string) =>
     text
@@ -31,6 +33,8 @@
       .join('\n');
     custom = options.command_override?.join('\n') ?? '';
     error = '';
+    modAvailable = false;
+    api.clientModAvailable(target.mc_version).then((available) => (modAvailable = available));
     element.showModal();
   }
 
@@ -125,6 +129,17 @@
         <input type="checkbox" bind:checked={options.fullscreen} />
         {t('options.fullscreen')}
       </label>
+      {#if canUseMod}
+        <label>
+          <input type="checkbox" bind:checked={options.client_mod} disabled={!modAvailable} />
+          {t('options.clientMod')}
+        </label>
+        {#if !modAvailable}
+          <p class="text-sm text-(--muted)">
+            {t('options.clientModMissing', { version: instance?.mc_version ?? '' })}
+          </p>
+        {/if}
+      {/if}
 
       <div class="flex items-center gap-2">
         <span class="min-w-0 flex-1 truncate">

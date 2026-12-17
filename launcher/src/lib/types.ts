@@ -97,6 +97,7 @@ export interface Options {
   width: number | null;
   height: number | null;
   fullscreen: boolean;
+  client_mod: boolean;
 }
 
 export interface GameStatus {

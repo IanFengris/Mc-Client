@@ -2,6 +2,7 @@
 
 mod app;
 mod auth;
+mod client_mod;
 mod commands;
 mod content;
 mod error;
@@ -47,6 +48,7 @@ pub fn run() {
             commands::instances::instance_open_folder,
             commands::launch::instance_launch,
             commands::launch::instance_stop,
+            commands::launch::client_mod_available,
             commands::launch::launch_command_preview,
             commands::launch::instance_set_options,
             commands::content::curseforge_available,

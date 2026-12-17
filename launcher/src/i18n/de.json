@@ -85,6 +85,8 @@
   "options.width": "Fensterbreite",
   "options.height": "Fensterhöhe",
   "options.fullscreen": "Vollbild",
+  "options.clientMod": "Ingame-Funktionen (Menü mit rechter Umschalttaste)",
+  "options.clientModMissing": "Für {version} nicht verfügbar.",
   "options.automatic": "automatisch",
   "options.jvmArgs": "Zusätzliche Java-Argumente (eins pro Zeile)",
   "options.gameArgs": "Zusätzliche Spiel-Argumente (eins pro Zeile)",

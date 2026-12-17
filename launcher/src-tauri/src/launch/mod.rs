@@ -15,6 +15,7 @@ use std::path::{Path, PathBuf};
 use self::version::{read_json, VersionJson};
 use crate::app::APP_NAME;
 use crate::auth::Session;
+use crate::client_mod;
 use crate::error::AppError;
 use crate::http::{self, Download};
 use crate::instance::{self, Instance, LoaderKind};
@@ -37,6 +38,8 @@ pub struct Job<'a> {
     pub http: &'a reqwest::Client,
     pub paths: &'a Paths,
     pub instance: &'a Instance,
+    /// Folder with the in-game client mod jars.
+    pub client_mod_dir: Option<&'a Path>,
     /// Receives what is being done, and how far it is.
     pub progress: &'a (dyn Fn(&str, usize, usize) + Send + Sync),
 }
@@ -107,6 +110,17 @@ impl Job<'_> {
             |done, total| (self.progress)("java", done, total),
         )
         .await
+    }
+
+    fn client_mod_argument(&self) -> Option<String> {
+        if !self.instance.options.client_mod {
+            return None;
+        }
+        client_mod::jvm_arg(
+            self.client_mod_dir?,
+            &self.instance.mc_version,
+            self.instance.loader.kind,
+        )
     }
 
     /// Downloads everything and builds the final command.
@@ -244,10 +258,14 @@ impl Job<'_> {
             Some(custom) if !custom.is_empty() => custom.clone(),
             _ => args::template(&version, options)?,
         };
-        let command = template
+        let mut command: Vec<String> = template
             .iter()
             .map(|argument| args::substitute(argument, &values))
             .collect();
+        // Right after Java itself, so it also reaches a custom start command.
+        if let Some(argument) = self.client_mod_argument() {
+            command.insert(1.min(command.len()), argument);
+        }
         Ok(Prepared { command, game_dir })
     }
 
