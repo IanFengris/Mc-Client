@@ -24,10 +24,13 @@
   /** Opens the menu at the cursor, kept inside the window. */
   export async function show(event: MouseEvent) {
     event.preventDefault();
+    // A "click" from the keyboard has no position, so the menu opens below the button.
+    const keyboard = event.clientX === 0 && event.clientY === 0;
+    const anchor = keyboard ? (event.currentTarget as HTMLElement).getBoundingClientRect() : null;
     menu.showPopover();
     await tick();
-    const left = Math.min(event.clientX, window.innerWidth - menu.offsetWidth - 8);
-    const top = Math.min(event.clientY, window.innerHeight - menu.offsetHeight - 8);
+    const left = Math.min(anchor?.left ?? event.clientX, window.innerWidth - menu.offsetWidth - 8);
+    const top = Math.min(anchor?.bottom ?? event.clientY, window.innerHeight - menu.offsetHeight - 8);
     menu.style.left = `${Math.max(left, 8)}px`;
     menu.style.top = `${Math.max(top, 8)}px`;
     enabled()[0]?.focus();
