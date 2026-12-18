@@ -4,5 +4,6 @@ pub mod accounts;
 pub mod content;
 pub mod instances;
 pub mod launch;
+pub mod screenshots;
 pub mod settings;
 pub mod skins;

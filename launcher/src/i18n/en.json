@@ -192,5 +192,19 @@
   "instances.more": "More actions for {name}",
   "instances.neverPlayed": "Never played",
   "instances.lastPlayed": "Last played {date}",
-  "instances.playtime": "{hours} h {minutes} min played"
+  "instances.playtime": "{hours} h {minutes} min played",
+  "screenshots.allInstances": "All instances",
+  "screenshots.empty": "No screenshots yet",
+  "screenshots.emptyHint": "Press F2 in the game to take one.",
+  "screenshots.alt": "Screenshot of {name}, {date}",
+  "screenshots.previous": "Previous screenshot",
+  "screenshots.next": "Next screenshot",
+  "screenshots.open": "Open",
+  "screenshots.copy": "Copy image",
+  "screenshots.reveal": "Show in folder",
+  "screenshots.delete": "Delete",
+  "screenshots.copied": "Screenshot copied",
+  "screenshots.deleted": "Screenshot moved to the trash",
+  "screenshots.deleteTitle": "Delete screenshot",
+  "screenshots.confirmDelete": "Move {name} to the trash?"
 }

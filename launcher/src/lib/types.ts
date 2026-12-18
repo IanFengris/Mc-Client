@@ -182,3 +182,12 @@ export interface Cape {
   image: string;
   active: boolean;
 }
+export type Screenshot = {
+  path: string;
+  file_name: string;
+  instance_id: string;
+  instance_name: string;
+  created: string;
+  width: number;
+  height: number;
+};
