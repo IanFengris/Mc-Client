@@ -206,5 +206,12 @@
   "screenshots.copied": "Screenshot kopiert",
   "screenshots.deleted": "Screenshot in den Papierkorb verschoben",
   "screenshots.deleteTitle": "Screenshot löschen",
-  "screenshots.confirmDelete": "{name} in den Papierkorb verschieben?"
+  "screenshots.confirmDelete": "{name} in den Papierkorb verschieben?",
+  "settings.launcher": "Launcher",
+  "settings.discord": "Status in Discord anzeigen",
+  "settings.discordMissing": "Diesem Build fehlt die Discord-Anwendungs-ID, daher ist der Status aus.",
+  "settings.autoUpdate": "Beim Start nach Updates suchen",
+  "update.available": "Update verfügbar: Version {version}",
+  "update.restart": "Neu starten",
+  "update.installing": "Wird installiert…"
 }

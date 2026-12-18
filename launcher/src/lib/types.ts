@@ -13,6 +13,8 @@ export interface Settings {
   default_min_mem_mb: number;
   default_max_mem_mb: number;
   selected_instance: string | null;
+  discord_rpc: boolean;
+  auto_update: boolean;
 }
 
 export interface SystemInfo {

@@ -4,6 +4,7 @@ use std::collections::HashMap;
 use std::sync::atomic::AtomicU64;
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
+use crate::discord::Playing;
 use crate::error::AppError;
 use crate::paths::Paths;
 
@@ -11,6 +12,8 @@ use crate::paths::Paths;
 pub struct Running {
     pub account_id: String,
     pub stop: Option<tokio::sync::oneshot::Sender<()>>,
+    /// Set once the game itself has started.
+    pub playing: Option<Playing>,
 }
 
 pub struct AppState {

@@ -29,6 +29,11 @@ export const getSettings = () => invoke<Settings>('get_settings');
 export const saveSettings = (settings: Settings) => invoke<void>('save_settings', { settings });
 export const getSystemInfo = () => invoke<SystemInfo>('get_system_info');
 
+export const discordAvailable = () => invoke<boolean>('discord_available');
+/** Version of a newer release, or null. */
+export const checkForUpdate = () => invoke<string | null>('update_check');
+export const installUpdate = () => invoke<void>('update_install');
+
 export const listAccounts = () => invoke<AccountList>('accounts_list');
 export const addOfflineAccount = (name: string) =>
   invoke<AccountList>('account_add_offline', { name });

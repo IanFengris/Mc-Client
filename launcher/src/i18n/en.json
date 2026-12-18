@@ -206,5 +206,12 @@
   "screenshots.copied": "Screenshot copied",
   "screenshots.deleted": "Screenshot moved to the trash",
   "screenshots.deleteTitle": "Delete screenshot",
-  "screenshots.confirmDelete": "Move {name} to the trash?"
+  "screenshots.confirmDelete": "Move {name} to the trash?",
+  "settings.launcher": "Launcher",
+  "settings.discord": "Show status in Discord",
+  "settings.discordMissing": "This build has no Discord application ID, so the status is off.",
+  "settings.autoUpdate": "Check for updates on start",
+  "update.available": "Update available: version {version}",
+  "update.restart": "Restart",
+  "update.installing": "Installing…"
 }

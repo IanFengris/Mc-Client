@@ -5,6 +5,7 @@ use tauri::{AppHandle, Emitter, Manager, State};
 
 use crate::auth::{self, session};
 use crate::client_mod;
+use crate::discord::Playing;
 use crate::error::AppError;
 use crate::instance::{self, options::Options, Instance, Kind};
 use crate::launch::{log_parser::LogLine, process, Job};
@@ -89,6 +90,7 @@ pub async fn instance_launch(app: AppHandle, id: String) -> Result<Started, AppE
             Running {
                 account_id,
                 stop: Some(stop),
+                playing: None,
             },
         );
         shared
@@ -154,6 +156,9 @@ async fn play(
     };
 
     progress(app, &id, "running", "", 0, 0);
+    if let Some(game) = state.running().get_mut(&id) {
+        game.playing = Some(Playing::new(&instance, chrono::Utc::now().timestamp()));
+    }
     let started = std::time::Instant::now();
     let extras = process::Extras {
         wrapper: instance.options.wrapper.as_deref(),
