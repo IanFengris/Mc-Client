@@ -17,6 +17,9 @@ import type {
   GameVersion,
   Instance,
   InstanceSetup,
+  ExportEntry,
+  ExportFormat,
+  Imported,
   Loader,
   LoaderVersion,
   Options,
@@ -117,3 +120,14 @@ export const resetSkin = (accountId: string) => invoke<void>('skin_reset', { acc
 export const listCapes = (accountId: string) => invoke<Cape[]>('capes_list', { accountId });
 export const selectCape = (accountId: string, capeId: string | null) =>
   invoke<void>('cape_select', { accountId, capeId });
+
+export const importInstance = (path: string) => invoke<Imported>('instance_import', { path });
+export const exportEntries = (id: string) =>
+  invoke<ExportEntry[]>('instance_export_entries', { id });
+export const exportInstance = (
+  id: string,
+  target: string,
+  format: ExportFormat,
+  excluded: string[],
+  versionId: string,
+) => invoke<void>('instance_export', { id, target, format, excluded, versionId });
