@@ -17,6 +17,9 @@ import type {
   GameVersion,
   Instance,
   InstanceSetup,
+  ExportEntry,
+  ExportFormat,
+  Imported,
   Loader,
   LoaderVersion,
   Options,
@@ -125,3 +128,14 @@ export const screenshotAction = (
   action: 'open' | 'reveal' | 'copy' | 'delete',
   { instance_id, file_name }: Screenshot,
 ) => invoke<void>(`screenshot_${action}`, { instanceId: instance_id, fileName: file_name });
+
+export const importInstance = (path: string) => invoke<Imported>('instance_import', { path });
+export const exportEntries = (id: string) =>
+  invoke<ExportEntry[]>('instance_export_entries', { id });
+export const exportInstance = (
+  id: string,
+  target: string,
+  format: ExportFormat,
+  excluded: string[],
+  versionId: string,
+) => invoke<void>('instance_export', { id, target, format, excluded, versionId });

@@ -1,5 +1,7 @@
 //! Instances: independent Minecraft installations.
 
+pub mod export;
+pub mod import;
 pub mod options;
 
 use std::fs;
@@ -127,7 +129,8 @@ pub fn save(paths: &Paths, instance: &Instance) -> Result<(), AppError> {
     write_json(&dir(paths, &instance.id)?.join(FILE), instance)
 }
 
-pub fn create(paths: &Paths, setup: Setup) -> Result<Instance, AppError> {
+/// A new instance that exists only in memory until it is saved.
+fn build(setup: Setup) -> Result<Instance, AppError> {
     let mut instance = Instance {
         id: uuid::Uuid::new_v4().to_string(),
         name: String::new(),
@@ -140,6 +143,11 @@ pub fn create(paths: &Paths, setup: Setup) -> Result<Instance, AppError> {
         options: Options::default(),
     };
     instance.apply(setup)?;
+    Ok(instance)
+}
+
+pub fn create(paths: &Paths, setup: Setup) -> Result<Instance, AppError> {
+    let instance = build(setup)?;
     fs::create_dir_all(dir(paths, &instance.id)?.join("minecraft"))?;
     save(paths, &instance)?;
     Ok(instance)

@@ -191,3 +191,25 @@ export type Screenshot = {
   width: number;
   height: number;
 };
+
+export type ExportFormat = 'zip' | 'mrpack';
+
+export interface ExportEntry {
+  path: string;
+  name: string;
+  dir: boolean;
+  selected: boolean;
+  children: ExportEntry[];
+}
+
+export interface ImportProgress {
+  stage: 'reading' | 'downloading' | 'extracting';
+  done: number;
+  total: number;
+}
+
+export interface Imported {
+  instance: Instance;
+  /** Files the pack wants that their authors only allow to download by hand. */
+  manual: { path: string; url: string | null }[];
+}

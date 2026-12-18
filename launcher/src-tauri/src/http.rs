@@ -24,7 +24,8 @@ pub fn https_only_client() -> Result<reqwest::Client, AppError> {
     Ok(builder().https_only(true).build()?)
 }
 
-fn builder() -> reqwest::ClientBuilder {
+/// The shared settings, for features that need their own redirect rule.
+pub fn builder() -> reqwest::ClientBuilder {
     let user_agent = format!("{APP_NAME}/{}", env!("CARGO_PKG_VERSION"));
     reqwest::Client::builder()
         .user_agent(user_agent)

@@ -19,6 +19,7 @@
     onoptions,
     onfolder,
     onduplicate,
+    onexport,
     ondelete,
   }: {
     instance: Instance;
@@ -28,6 +29,7 @@
     onoptions: () => void;
     onfolder: () => void;
     onduplicate: () => void;
+    onexport: () => void;
     ondelete: () => void;
   } = $props();
 
@@ -63,8 +65,7 @@
     { label: t('instances.editShort'), icon: 'pencil', onclick: onedit },
     { label: t('instances.clone'), icon: 'copy', disabled: busy !== '', onclick: onduplicate },
     { label: t('instances.folder'), icon: 'folder', onclick: onfolder },
-    // Export arrives with ticket T6.
-    { label: t('instances.export'), icon: 'upload', disabled: true, onclick: () => {} },
+    { label: t('instances.export'), icon: 'upload', onclick: onexport },
     {
       label: t('instances.delete'),
       icon: 'trash',

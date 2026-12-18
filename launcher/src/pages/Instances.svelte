@@ -1,5 +1,8 @@
 <script lang="ts">
   import InstanceDialog from '../components/InstanceDialog.svelte';
+  import ExportDialog from '../components/instances/ExportDialog.svelte';
+  import ImportButton from '../components/instances/ImportButton.svelte';
+  import ImportStatus from '../components/instances/ImportStatus.svelte';
   import InstanceCard from '../components/instances/InstanceCard.svelte';
   import OptionsDialog from '../components/OptionsDialog.svelte';
   import Button from '../components/ui/Button.svelte';
@@ -12,6 +15,7 @@
 
   let dialog: InstanceDialog;
   let options: OptionsDialog;
+  let exporter: ExportDialog;
   let busy = $state('');
 
   async function run(instance: Instance, action: () => Promise<unknown>) {
@@ -42,8 +46,12 @@
 <section class="p-6">
   <div class="mb-4 flex items-center justify-between">
     <h1 class="text-2xl">{t('nav.instances')}</h1>
-    <Button icon="plus" onclick={() => dialog.show()}>{t('instances.new')}</Button>
+    <div class="flex gap-2">
+      <ImportButton />
+      <Button icon="plus" onclick={() => dialog.show()}>{t('instances.new')}</Button>
+    </div>
   </div>
+  <ImportStatus />
 
   <ul class="grid grid-cols-[repeat(auto-fill,minmax(17rem,1fr))] gap-4">
     {#each app.instances as instance (instance.id)}
@@ -55,6 +63,7 @@
           onoptions={() => options.show(instance)}
           onfolder={() => run(instance, () => api.openInstanceFolder(instance.id))}
           onduplicate={() => duplicate(instance)}
+          onexport={() => exporter.show(instance)}
           ondelete={() => ((doomed = instance), (asking = true))}
         />
       </li>
@@ -70,6 +79,7 @@
 
 <InstanceDialog bind:this={dialog} />
 <OptionsDialog bind:this={options} />
+<ExportDialog bind:this={exporter} />
 <ConfirmDialog
   bind:open={asking}
   title={t('instances.delete')}

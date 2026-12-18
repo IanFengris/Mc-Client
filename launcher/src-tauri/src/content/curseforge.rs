@@ -9,7 +9,7 @@ use crate::instance::{Instance, LoaderKind};
 
 pub const API_KEY: Option<&str> = option_env!("CURSEFORGE_API_KEY");
 
-const API: &str = "https://api.curseforge.com/v1";
+pub const API: &str = "https://api.curseforge.com/v1";
 const GAME_ID: &str = "432";
 const PAGE_SIZE: u32 = 20;
 /// CurseForge sorts by popularity with this value.
@@ -35,7 +35,7 @@ fn loader_type(kind: ContentKind, instance: &Instance) -> Option<&'static str> {
     }
 }
 
-async fn get(request: RequestBuilder) -> Result<Value, AppError> {
+pub async fn get(request: RequestBuilder) -> Result<Value, AppError> {
     let key = API_KEY.ok_or_else(|| {
         AppError::Invalid("This build has no CurseForge API key (CURSEFORGE_API_KEY).".into())
     })?;
@@ -113,7 +113,7 @@ pub async fn categories(
 }
 
 /// CurseForge lists loaders and Minecraft versions in one mixed array.
-fn parse_file(file: &Value) -> FileInfo {
+pub fn parse_file(file: &Value) -> FileInfo {
     let mut game_versions = Vec::new();
     let mut loaders = Vec::new();
     for entry in list(&file["gameVersions"]).iter().filter_map(Value::as_str) {

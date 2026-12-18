@@ -222,3 +222,36 @@ pub async fn latest_for_hashes(
         .filter_map(|(hash, version)| Some((hash, version.into_file()?)))
         .collect())
 }
+
+/// Where Modrinth serves a file, found by its SHA-1.
+#[derive(Debug, Clone)]
+pub struct Hosted {
+    pub url: String,
+    pub sha512: String,
+    pub size: u64,
+}
+
+/// The files Modrinth knows among these SHA-1 hashes.
+pub async fn hosted_files(
+    http: &reqwest::Client,
+    hashes: &[String],
+) -> Result<HashMap<String, Hosted>, AppError> {
+    let body = json!({ "hashes": hashes, "algorithm": "sha1" });
+    let request = http.post(endpoint(&["version_files"])?).json(&body);
+    let found: HashMap<String, Value> = get(request).await?;
+    Ok(found
+        .into_iter()
+        .filter_map(|(hash, version)| {
+            let files = version["files"].as_array()?;
+            let file = files
+                .iter()
+                .find(|f| f["hashes"]["sha1"] == hash.as_str())?;
+            let hosted = Hosted {
+                url: file["url"].as_str()?.to_string(),
+                sha512: file["hashes"]["sha512"].as_str()?.to_string(),
+                size: file["size"].as_u64()?,
+            };
+            Some((hash, hosted))
+        })
+        .collect())
+}
