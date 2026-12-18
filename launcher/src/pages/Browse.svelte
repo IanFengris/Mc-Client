@@ -6,15 +6,14 @@
 </script>
 
 <script lang="ts">
-  import { openUrl } from '@tauri-apps/plugin-opener';
   import Button from '../components/ui/Button.svelte';
-  import Card from '../components/ui/Card.svelte';
+  import Filters, { type Chosen } from '../components/browse/Filters.svelte';
+  import ResultCard from '../components/browse/ResultCard.svelte';
   import ConfirmDialog from '../components/ui/ConfirmDialog.svelte';
   import EmptyState from '../components/ui/EmptyState.svelte';
   import Select from '../components/ui/Select.svelte';
   import Spinner from '../components/ui/Spinner.svelte';
   import Tabs from '../components/ui/Tabs.svelte';
-  import TextField from '../components/ui/TextField.svelte';
   import * as api from '../lib/api';
   import { KINDS } from '../lib/content';
   import { t } from '../lib/i18n.svelte';
@@ -29,8 +28,14 @@
   app.browseFor = null;
 
   let kind = $state<ContentKind>(handoff?.kind ?? 'mod');
-  let query = $state('');
-  let category = $state('');
+  let filters = $state<Chosen>({
+    query: '',
+    sort: null,
+    categories: [],
+    compatibleOnly: true,
+    mcVersion: '',
+    loader: '',
+  });
   let categories = $state<Category[]>([]);
   let hits = $state<SearchHit[]>([]);
   let world = $state('');
@@ -51,7 +56,15 @@
     const request = ++latest;
     loading = true;
     try {
-      const found = await api.searchContent(instance.id, kind, query, category || null, offset);
+      const found = await api.searchContent(instance.id, kind, {
+        query: filters.query,
+        categories: [...filters.categories],
+        sort: filters.sort ?? (filters.query ? 'relevance' : 'downloads'),
+        compatible_only: filters.compatibleOnly,
+        mc_version: filters.mcVersion || null,
+        loader: kind === 'mod' ? filters.loader || null : null,
+        offset,
+      });
       if (request !== latest) return;
       hits = offset ? [...hits, ...found] : found;
       more = found.length === PAGE_SIZE;
@@ -63,7 +76,7 @@
 
   // Categories differ per kind.
   $effect(() => {
-    category = '';
+    filters.categories = [];
     api
       .contentCategories(kind)
       .then((list) => (categories = list))
@@ -72,7 +85,7 @@
 
   $effect(() => {
     // Named so the effect runs again when one of them changes.
-    void [instance?.id, kind, query, category];
+    void [instance?.id, kind, JSON.stringify(filters)];
     const timer = setTimeout(() => search(), SEARCH_DELAY_MS);
     return () => clearTimeout(timer);
   });
@@ -138,23 +151,8 @@
         bind:selected={() => kind, (value) => (kind = value as ContentKind)}
       />
     </div>
+    <Filters bind:filters {kind} {categories} />
     <div class="flex flex-wrap gap-2">
-      <div class="min-w-48 flex-1">
-        <TextField
-          type="search"
-          bind:value={query}
-          placeholder={t('browse.search')}
-          aria-label={t('browse.search')}
-        />
-      </div>
-      <Select
-        aria-label={t('browse.category')}
-        bind:value={category}
-        options={[
-          { value: '', label: t('browse.allCategories') },
-          ...categories.map(({ id, name }) => ({ value: id, label: name })),
-        ]}
-      />
       {#if kind === 'datapack'}
         <Select
           aria-label={t('browse.world')}
@@ -174,42 +172,14 @@
       {#each hits as hit (hit.project_id)}
         {@const done = installed.includes(hit.project_id)}
         <li>
-          <Card row lift>
-            {#if hit.icon_url}
-              <img class="size-14 rounded-xl" src={hit.icon_url} alt="" loading="lazy" />
-            {:else}
-              <div class="size-14 rounded-xl bg-(--glass)"></div>
-            {/if}
-            <div class="min-w-0 flex-1">
-              <h2 class="truncate normal-case! tracking-normal! text-base!">{hit.title}</h2>
-              <p class="truncate text-sm text-(--muted)">{hit.description}</p>
-              <p class="text-xs text-(--muted)">
-                {hit.author} · {t('browse.downloads', { count: hit.downloads.toLocaleString() })}
-              </p>
-            </div>
-            <Button
-              variant="ghost"
-              icon="external"
-              onclick={() => openUrl(hit.page_url).catch(showError)}
-            >
-              {t('browse.page')}
-            </Button>
-            <Button
-              icon={done && !installing.includes(hit.project_id) ? 'check' : 'download'}
-              onclick={() => install(hit)}
-              disabled={done ||
-                installing.includes(hit.project_id) ||
-                (kind === 'datapack' && !world)}
-            >
-              {t(
-                installing.includes(hit.project_id)
-                  ? 'browse.installing'
-                  : done
-                    ? 'browse.installed'
-                    : 'browse.install',
-              )}
-            </Button>
-          </Card>
+          <ResultCard
+            {hit}
+            instanceName={instance.name}
+            installing={installing.includes(hit.project_id)}
+            {done}
+            blocked={kind === 'datapack' && !world}
+            oninstall={() => install(hit)}
+          />
         </li>
       {/each}
     </ul>

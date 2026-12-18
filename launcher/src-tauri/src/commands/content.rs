@@ -6,7 +6,7 @@ use tauri::{AppHandle, Manager, State};
 
 use crate::content::install::{install, Request};
 use crate::content::local::{self, Item, Update};
-use crate::content::{modrinth, Category, ContentKind, Hit};
+use crate::content::{modrinth, Category, ContentKind, Filters, Hit};
 use crate::error::AppError;
 use crate::instance;
 use crate::state::AppState;
@@ -16,13 +16,10 @@ pub async fn content_search(
     state: State<'_, AppState>,
     instance_id: String,
     kind: ContentKind,
-    query: String,
-    category: Option<String>,
-    offset: u32,
+    filters: Filters,
 ) -> Result<Vec<Hit>, AppError> {
     let instance = instance::get(&state.paths(), &instance_id)?;
-    let (http, category) = (&state.http, category.as_deref());
-    modrinth::search(http, kind, &instance, &query, category, offset).await
+    modrinth::search(&state.http, kind, &instance, &filters).await
 }
 
 #[tauri::command]

@@ -132,6 +132,21 @@ export interface SearchHit {
   icon_url: string | null;
   downloads: number;
   page_url: string;
+  /** Whether it can run on the searched instance. */
+  compatible: boolean;
+}
+
+export type Sort = 'relevance' | 'downloads' | 'follows' | 'newest' | 'updated';
+
+/** What the Browse page asks Modrinth for (field names are the backend's). */
+export interface SearchFilters {
+  query: string;
+  categories: string[];
+  sort: Sort;
+  compatible_only: boolean;
+  mc_version: string | null;
+  loader: string | null;
+  offset: number;
 }
 
 export interface Category {
