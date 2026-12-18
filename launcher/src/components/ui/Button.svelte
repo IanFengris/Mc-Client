@@ -90,12 +90,13 @@
     text-transform: uppercase;
     letter-spacing: 0.05em;
     text-shadow: 0 1px 1px rgb(0 0 0 / 0.26);
-    background: linear-gradient(
+    --primary-bg: linear-gradient(
       135deg,
       color-mix(in srgb, var(--accent) 70%, #fff),
       var(--accent) 50%,
       color-mix(in srgb, var(--accent) 70%, var(--s-floor))
     );
+    background: var(--primary-bg);
     box-shadow:
       inset 0 1px 0 rgb(255 255 255 / 0.5),
       inset 0 -3px 0 rgb(0 0 0 / 0.22),
@@ -124,6 +125,8 @@
   }
 
   .button-ui.primary:hover:not(:disabled) {
+    /* Beats the generic hover background, which would turn the button dark. */
+    background: var(--primary-bg);
     transform: translateY(-2px);
     box-shadow:
       inset 0 1px 0 rgb(255 255 255 / 0.6),
