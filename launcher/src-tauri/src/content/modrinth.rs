@@ -12,6 +12,7 @@ use crate::instance::Instance;
 const API: &str = "https://api.modrinth.com/v2";
 const PAGE_SIZE: u32 = 20;
 
+const MAX_CATEGORIES: usize = 10;
 const LOADERS: [&str; 3] = ["fabric", "quilt", "forge"];
 
 /// Only what Minecraft versions are made of, so a value can't break out of its facet.
@@ -22,7 +23,21 @@ fn valid_version(version: &str) -> bool {
             .all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '-' | '_'))
 }
 
+fn valid_category(category: &str) -> bool {
+    !category.is_empty()
+        && category
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '_'))
+}
+
 fn facets(kind: ContentKind, instance: &Instance, filters: &Filters) -> Result<String, AppError> {
+    if filters.categories.len() > MAX_CATEGORIES
+        || !filters.categories.iter().all(|c| valid_category(c))
+    {
+        return Err(AppError::Invalid(format!(
+            "Pick at most {MAX_CATEGORIES} categories from the list."
+        )));
+    }
     let mut facets = Vec::new();
     let mut loaders: Vec<String> = Vec::new();
     if filters.compatible_only {
@@ -375,6 +390,20 @@ mod tests {
         };
         let text = built(ContentKind::Shader, &f).unwrap();
         assert!(text.ends_with(r#"["categories:adventure"],["categories:magic"]]"#));
+    }
+
+    #[test]
+    fn too_many_or_odd_categories_are_rejected() {
+        let many = Filters {
+            categories: (0..=MAX_CATEGORIES).map(|n| format!("c{n}")).collect(),
+            ..filters()
+        };
+        assert!(built(ContentKind::Mod, &many).is_err());
+        let odd = Filters {
+            categories: vec!["a\"],[\"b".into()],
+            ..filters()
+        };
+        assert!(built(ContentKind::Mod, &odd).is_err());
     }
 
     #[test]

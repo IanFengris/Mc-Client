@@ -39,7 +39,8 @@ pub struct Hit {
     pub icon_url: Option<String>,
     pub downloads: u64,
     pub page_url: String,
-    /// Whether it can run on the instance that was searched for.
+    /// Whether it can run on the instance that was searched for. Facets match whole projects, so a
+    /// hit can still have no fitting file (installing refuses it anyway).
     pub compatible: bool,
 }
 
@@ -176,6 +177,17 @@ mod tests {
             loaders: vec![loader.into()],
             requires: Vec::new(),
         }
+    }
+
+    #[test]
+    fn shaders_and_data_packs_only_need_the_version() {
+        let (matching, other) = (["1.21.11".to_string()], ["1.20.1".to_string()]);
+        let inst = instance(LoaderKind::Fabric);
+        assert!(fits(ContentKind::Shader, &matching, &[], &inst));
+        assert!(fits(ContentKind::Shader, &[], &[], &inst));
+        assert!(!fits(ContentKind::Shader, &other, &[], &inst));
+        assert!(fits(ContentKind::DataPack, &matching, &[], &inst));
+        assert!(!fits(ContentKind::DataPack, &[], &[], &inst));
     }
 
     #[test]

@@ -6,8 +6,13 @@
 </script>
 
 <script lang="ts">
+  import { untrack } from 'svelte';
   import Button from '../components/ui/Button.svelte';
-  import Filters, { type Chosen } from '../components/browse/Filters.svelte';
+  import Filters, {
+    defaultFilters,
+    effectiveSort,
+    type Chosen,
+  } from '../components/browse/Filters.svelte';
   import ResultCard from '../components/browse/ResultCard.svelte';
   import ConfirmDialog from '../components/ui/ConfirmDialog.svelte';
   import EmptyState from '../components/ui/EmptyState.svelte';
@@ -28,14 +33,7 @@
   app.browseFor = null;
 
   let kind = $state<ContentKind>(handoff?.kind ?? 'mod');
-  let filters = $state<Chosen>({
-    query: '',
-    sort: null,
-    categories: [],
-    compatibleOnly: true,
-    mcVersion: '',
-    loader: '',
-  });
+  let filters = $state<Chosen>(defaultFilters());
   let categories = $state<Category[]>([]);
   let hits = $state<SearchHit[]>([]);
   let world = $state('');
@@ -52,14 +50,20 @@
   const noMods = $derived(kind === 'mod' && instance?.loader.type === 'vanilla');
 
   async function search(offset = 0) {
-    if (!instance || noMods) return void (hits = []);
+    if (!instance || noMods) {
+      latest++;
+      hits = [];
+      more = false;
+      loading = false;
+      return;
+    }
     const request = ++latest;
     loading = true;
     try {
       const found = await api.searchContent(instance.id, kind, {
         query: filters.query,
         categories: [...filters.categories],
-        sort: filters.sort ?? (filters.query ? 'relevance' : 'downloads'),
+        sort: effectiveSort(filters),
         compatible_only: filters.compatibleOnly,
         mc_version: filters.mcVersion || null,
         loader: kind === 'mod' ? filters.loader || null : null,
@@ -69,14 +73,19 @@
       hits = offset ? [...hits, ...found] : found;
       more = found.length === PAGE_SIZE;
     } catch (error) {
-      if (request === latest) showError(error);
+      if (request === latest) {
+        more = false;
+        showError(error);
+      }
     }
     if (request === latest) loading = false;
   }
 
   // Categories differ per kind.
   $effect(() => {
-    filters.categories = [];
+    categories = [];
+    // Everything but the search text starts over; reading `query` must not re-run this effect.
+    filters = { ...defaultFilters(), query: untrack(() => filters.query) };
     api
       .contentCategories(kind)
       .then((list) => (categories = list))
@@ -86,6 +95,9 @@
   $effect(() => {
     // Named so the effect runs again when one of them changes.
     void [instance?.id, kind, JSON.stringify(filters)];
+    // A pending "load more" must not add to the old list.
+    latest++;
+    hits = [];
     const timer = setTimeout(() => search(), SEARCH_DELAY_MS);
     return () => clearTimeout(timer);
   });
@@ -152,15 +164,15 @@
       />
     </div>
     <Filters bind:filters {kind} {categories} />
-    <div class="flex flex-wrap gap-2">
-      {#if kind === 'datapack'}
+    {#if kind === 'datapack'}
+      <div class="flex flex-wrap gap-2">
         <Select
           aria-label={t('browse.world')}
           bind:value={world}
           options={worlds.map((name) => ({ value: name, label: name }))}
         />
-      {/if}
-    </div>
+      </div>
+    {/if}
 
     {#if noMods}
       <p class="text-(--muted)">{t('browse.vanillaNoMods')}</p>

@@ -1,12 +1,6 @@
 <!-- The search and filter bar of the Browse page. Edits `filters` in place. -->
-<script lang="ts">
-  import Select from '../ui/Select.svelte';
-  import TextField from '../ui/TextField.svelte';
-  import Toggle from '../ui/Toggle.svelte';
-  import * as api from '../../lib/api';
-  import { t } from '../../lib/i18n.svelte';
-  import { showError } from '../../lib/stores.svelte';
-  import type { Category, ContentKind, Sort } from '../../lib/types';
+<script module lang="ts">
+  import type { Sort } from '../../lib/types';
 
   /** What the user has chosen. `sort` is null until they pick one. */
   export interface Chosen {
@@ -18,6 +12,30 @@
     loader: string;
   }
 
+  /** A fresh set of filters. */
+  export const defaultFilters = (): Chosen => ({
+    query: '',
+    sort: null,
+    categories: [],
+    compatibleOnly: true,
+    mcVersion: '',
+    loader: '',
+  });
+
+  /** Without a choice: downloads for an empty search, relevance once something is typed. */
+  export const effectiveSort = (filters: Chosen): Sort =>
+    filters.sort ?? (filters.query ? 'relevance' : 'downloads');
+</script>
+
+<script lang="ts">
+  import Select from '../ui/Select.svelte';
+  import TextField from '../ui/TextField.svelte';
+  import Toggle from '../ui/Toggle.svelte';
+  import * as api from '../../lib/api';
+  import { t } from '../../lib/i18n.svelte';
+  import { showError } from '../../lib/stores.svelte';
+  import type { Category, ContentKind } from '../../lib/types';
+
   let {
     filters = $bindable(),
     kind,
@@ -28,8 +46,7 @@
   const LOADERS = ['fabric', 'quilt', 'forge'];
 
   let releases = $state<string[]>([]);
-  // Without a choice: downloads for an empty search, relevance once something is typed.
-  const sort = $derived(filters.sort ?? (filters.query ? 'relevance' : 'downloads'));
+  const sort = $derived(effectiveSort(filters));
 
   // The version list is only needed once "only compatible" is off.
   $effect(() => {
