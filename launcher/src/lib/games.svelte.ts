@@ -32,7 +32,9 @@ function onStatus(status: GameStatus) {
 export async function watchGames() {
   await listen<GameStatus>('game://status', (event) => onStatus(event.payload));
   await listen<{ id: string; lines: LogLine[] }>('game://log', ({ payload }) => {
-    const lines = (games.logs[payload.id] ??= []);
+    games.logs[payload.id] ??= [];
+    // Read back after the assignment, so this is the reactive array and not the raw one.
+    const lines = games.logs[payload.id];
     lines.push(...payload.lines);
     if (lines.length > MAX_LOG_LINES) lines.splice(0, lines.length - MAX_LOG_LINES);
   });
