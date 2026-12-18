@@ -9,6 +9,7 @@
   import IconButton from '../components/ui/IconButton.svelte';
   import Spinner from '../components/ui/Spinner.svelte';
   import Tabs from '../components/ui/Tabs.svelte';
+  import TextField from '../components/ui/TextField.svelte';
   import Toggle from '../components/ui/Toggle.svelte';
   import * as api from '../lib/api';
   import { hasOptimization, installOptimization, KINDS } from '../lib/content';
@@ -20,8 +21,16 @@
   let items = $state<ContentItem[]>([]);
   let updates = $state<ContentUpdate[]>([]);
   let busy = $state('');
+  let query = $state('');
 
   const instance = $derived(app.instances.find((i) => i.id === app.contentFor));
+  const visible = $derived.by(() => {
+    const needle = query.trim().toLowerCase();
+    return items.filter(
+      (item) =>
+        item.title.toLowerCase().includes(needle) || item.file_name.toLowerCase().includes(needle),
+    );
+  });
   // Data packs live inside worlds and are installed from the Browse page only.
   const kinds = KINDS.filter((value) => value !== 'datapack');
 
@@ -48,6 +57,7 @@
   $effect(() => {
     void [kind, app.contentFor];
     updates = [];
+    query = '';
     load();
   });
 
@@ -60,6 +70,11 @@
     });
     return () => void unlisten.then((stop) => stop());
   });
+
+  function browse() {
+    app.browseFor = { instanceId: instance!.id, kind };
+    app.page = 'browse';
+  }
 
   async function addFiles() {
     const files = await open({
@@ -110,7 +125,7 @@
     />
   </div>
   <div class="flex flex-wrap items-center gap-2">
-    <Button icon="compass" onclick={() => (app.page = 'browse')}>{t('content.browse')}</Button>
+    <Button icon="compass" onclick={browse}>{t('content.browse')}</Button>
     <Button icon="plus" onclick={addFiles}>{t('content.addFiles')}</Button>
     <Button icon="refresh" disabled={busy !== ''} onclick={check}>{t('content.check')}</Button>
     {#if updates.length}
@@ -124,8 +139,15 @@
     {#if busy}<Spinner />{/if}
   </div>
 
+  <TextField
+    type="search"
+    placeholder={t('content.search')}
+    aria-label={t('content.search')}
+    bind:value={query}
+  />
+
   <ul class="flex flex-col gap-2">
-    {#each items as item (item.file_name)}
+    {#each visible as item (item.file_name)}
       {@const next = updates.find((u) => u.file_name === item.file_name)}
       <li>
         <Card row>
@@ -156,7 +178,9 @@
         </Card>
       </li>
     {:else}
-      <li><EmptyState icon="boxes" title={t('content.empty')} /></li>
+      <li>
+        <EmptyState icon="boxes" title={items.length ? t('content.noMatch') : t('content.empty')} />
+      </li>
     {/each}
   </ul>
 </section>

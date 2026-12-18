@@ -24,7 +24,11 @@
   const SEARCH_DELAY_MS = 300;
   const PAGE_SIZE = 20;
 
-  let kind = $state<ContentKind>('mod');
+  // Handoff from the content page: start on its instance and kind tab.
+  const handoff = app.browseFor;
+  app.browseFor = null;
+
+  let kind = $state<ContentKind>(handoff?.kind ?? 'mod');
   let query = $state('');
   let category = $state('');
   let categories = $state<Category[]>([]);
@@ -34,7 +38,7 @@
   let installed = $state<string[]>([]);
   let loading = $state(false);
   let more = $state(false);
-  let chosen = $state(app.settings?.selected_instance ?? '');
+  let chosen = $state(handoff?.instanceId ?? app.settings?.selected_instance ?? '');
   // Only results of the newest search are shown.
   let latest = 0;
 
