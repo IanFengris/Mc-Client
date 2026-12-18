@@ -24,6 +24,7 @@ public final class Heading {
         width = x - SPACING;
     }
 
+    /** Draws the title centred on {@code centerX}. */
     public void draw(Canvas canvas, int centerX, int y, int color) {
         for (int i = 0; i < letters.length; i++) {
             canvas.text(letters[i], centerX - width / 2 + offsets[i], y, color);

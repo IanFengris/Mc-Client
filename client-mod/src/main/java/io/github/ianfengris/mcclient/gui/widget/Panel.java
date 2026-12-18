@@ -10,6 +10,7 @@ public final class Panel {
     private Panel() {
     }
 
+    /** Draws the panel into the given rectangle. */
     public static void draw(Canvas canvas, Theme theme, int x, int y, int width, int height) {
         canvas.rounded(x, y, width, height, Theme.alpha(theme.surface(), SURFACE_ALPHA));
         canvas.outline(x, y, width, height, Theme.alpha(theme.hi(), BORDER_ALPHA));

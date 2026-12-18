@@ -26,6 +26,7 @@ public final class ModuleCard {
         this.description = Canvas.fit(module.description(), width - 2 * PADDING);
     }
 
+    /** Draws the card, highlighted while the mouse is over it. */
     public void draw(Canvas canvas, Theme theme, int mouseX, int mouseY) {
         boolean hovered = mouseX >= x && mouseX < x + width && mouseY >= y && mouseY < y + HEIGHT;
         float highlight = hover.update(hovered);

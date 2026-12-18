@@ -12,6 +12,7 @@ public final class StyledButton extends StyledWidget {
     /** Drawn instead of the message, which is then only read out by the narrator. Null for text buttons. */
     private String glyph;
 
+    /** A text button, {@link #HEIGHT} pixels high. */
     public StyledButton(int x, int y, int width, Component message, boolean primary, Runnable onPress) {
         super(x, y, width, HEIGHT, message);
         this.primary = primary;

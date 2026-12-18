@@ -15,6 +15,7 @@ public final class StyledSlider extends StyledWidget {
     private final NumberSetting setting;
     private String valueText;
 
+    /** @param name read out by the narrator together with the value */
     public StyledSlider(int x, int y, int width, Component name, NumberSetting setting) {
         super(x, y, width, KNOB_HEIGHT, name);
         this.name = name;

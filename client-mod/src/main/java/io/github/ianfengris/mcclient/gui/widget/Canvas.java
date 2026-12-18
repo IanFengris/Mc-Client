@@ -19,6 +19,7 @@ public final class Canvas {
     //? if >=26.1 {
     private GuiGraphicsExtractor graphics;
 
+    /** The canvas for the frame that is being drawn. */
     public static Canvas of(GuiGraphicsExtractor graphics) {
         SHARED.graphics = graphics;
         return SHARED;
@@ -32,10 +33,12 @@ public final class Canvas {
     }
     *///?}
 
+    /** The font all texts are drawn and measured with. */
     public static Font font() {
         return Minecraft.getInstance().font;
     }
 
+    /** A plain rectangle. */
     public void fill(int x, int y, int width, int height, int color) {
         graphics.fill(x, y, x + width, y + height, color);
     }
@@ -72,6 +75,7 @@ public final class Canvas {
         }
     }
 
+    /** One line of text without a shadow. */
     public void text(String text, int x, int y, int color) {
         //? if >=26.1 {
         graphics.text(font(), text, x, y, color, false);
@@ -80,6 +84,7 @@ public final class Canvas {
         *///?}
     }
 
+    /** One line of text without a shadow. */
     public void text(Component text, int x, int y, int color) {
         //? if >=26.1 {
         graphics.text(font(), text, x, y, color, false);

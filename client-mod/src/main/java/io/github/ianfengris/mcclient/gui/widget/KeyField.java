@@ -14,6 +14,7 @@ public final class KeyField extends StyledWidget {
     private final Consumer<KeyField> onCapture;
     private Component shown;
 
+    /** @param onCapture told when the field starts waiting for a key */
     public KeyField(int x, int y, int width, Component name, KeySetting setting, Consumer<KeyField> onCapture) {
         super(x, y, width, 14, name);
         this.name = name;
