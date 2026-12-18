@@ -12,6 +12,7 @@ mod launch;
 mod meta;
 mod paths;
 mod screenshots;
+mod servers;
 mod settings;
 mod skins;
 mod state;
@@ -68,6 +69,12 @@ pub fn run() {
             commands::content::content_add_files,
             commands::content::content_updates,
             commands::content::instance_worlds,
+            commands::servers::servers_list,
+            commands::servers::server_add,
+            commands::servers::server_edit,
+            commands::servers::server_delete,
+            commands::servers::server_move,
+            commands::servers::server_ping,
             commands::skins::skins_list,
             commands::skins::skin_load,
             commands::skins::skin_add,

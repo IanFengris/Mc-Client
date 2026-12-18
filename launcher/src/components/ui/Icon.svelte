@@ -24,6 +24,7 @@
     search: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16 16l5 5',
     user: 'M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 21a8 8 0 0 1 16 0',
     chevron: 'M6 9l6 6 6-6',
+    chevronUp: 'M6 15l6-6 6 6',
     external: 'M14 4h6v6M20 4l-9 9M18 14v6H4V6h6',
     copy: 'M9 9h11v11H9zM5 15H4V4h11v1',
     rotate: 'M4 12a8 8 0 1 1 2.5 5.8M4 20v-5h5',

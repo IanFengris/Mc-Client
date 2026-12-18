@@ -43,6 +43,8 @@
 
   const showContent = () => ((app.contentFor = instance.id), (app.page = 'content'));
 
+  const showServers = () => ((app.contentFor = instance.id), (app.page = 'servers'));
+
   const items = $derived<MenuItem[]>([
     {
       label: t(active ? 'game.stop' : 'home.play'),
@@ -53,6 +55,7 @@
     ...(java
       ? ([
           { label: t('instances.content'), icon: 'boxes', onclick: showContent },
+          { label: t('nav.servers'), icon: 'server', onclick: showServers },
           { label: t('options.short'), icon: 'settings', onclick: onoptions },
           {
             label: t('nav.screenshots'),
@@ -102,6 +105,7 @@
     <span class="flex">
       {#if java}
         <IconButton icon="boxes" label={t('instances.content')} onclick={showContent} />
+        <IconButton icon="server" label={t('nav.servers')} onclick={showServers} />
         <IconButton icon="settings" label={t('options.short')} onclick={onoptions} />
         <IconButton
           icon="image"

@@ -56,7 +56,11 @@ fn progress(app: &AppHandle, id: &str, state: &str, stage: &str, done: usize, to
 }
 
 #[tauri::command]
-pub async fn instance_launch(app: AppHandle, id: String) -> Result<Started, AppError> {
+pub async fn instance_launch(
+    app: AppHandle,
+    id: String,
+    join_server: Option<String>,
+) -> Result<Started, AppError> {
     let state = app.state::<AppState>();
     let (instance, accounts) = {
         let paths = state.paths();
@@ -96,7 +100,7 @@ pub async fn instance_launch(app: AppHandle, id: String) -> Result<Started, AppE
 
     let handle = app.clone();
     tauri::async_runtime::spawn(async move {
-        let result = play(&handle, instance, accounts, account, stopped).await;
+        let result = play(&handle, instance, accounts, account, join_server, stopped).await;
         handle.state::<AppState>().running().remove(&id);
         let (error, exit_code) = match result {
             Ok(code) => (None, code),
@@ -124,6 +128,7 @@ async fn play(
     mut instance: Instance,
     accounts: auth::AccountList,
     account: auth::Account,
+    join_server: Option<String>,
     mut stopped: tokio::sync::oneshot::Receiver<()>,
 ) -> Result<Option<i32>, AppError> {
     let state = app.state::<AppState>();
@@ -141,6 +146,7 @@ async fn play(
             paths: &paths,
             instance: &instance,
             client_mod_dir: client_mod_dir.as_deref(),
+            join_server: join_server.as_deref(),
             progress: &report,
         };
         // Two launches must not write the same shared files at once.
@@ -202,6 +208,7 @@ pub async fn launch_command_preview(app: AppHandle, id: String) -> Result<Vec<St
         paths: &paths,
         instance: &instance,
         client_mod_dir: None,
+        join_server: None,
         progress: &|_, _, _| {},
     };
     job.preview().await

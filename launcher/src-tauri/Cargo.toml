@@ -21,7 +21,7 @@ serde_json = "1"
 thiserror = "2"
 directories = "6"
 sysinfo = "0.37"
-tokio = { version = "1", features = ["time", "process", "io-util", "sync", "macros"] }
+tokio = { version = "1", features = ["time", "process", "io-util", "sync", "macros", "net"] }
 reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json", "multipart"] }
 base64 = "0.22"
 md-5 = "0.10"
@@ -30,6 +30,8 @@ sha1 = "0.10"
 hex = "0.4"
 futures = "0.3"
 zip = { version = "2", default-features = false, features = ["deflate"] }
+# servers.dat is NBT, Minecraft's binary format.
+fastnbt = "2"
 uuid = { version = "1", features = ["v4"] }
 chrono = { version = "0.4", default-features = false, features = ["clock"] }
 

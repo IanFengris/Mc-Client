@@ -213,3 +213,21 @@ export interface Imported {
   /** Files the pack wants that their authors only allow to download by hand. */
   manual: { path: string; url: string | null }[];
 }
+
+export interface Server {
+  /** Position in servers.dat, which also counts hidden entries. */
+  index: number;
+  name: string;
+  address: string;
+  /** Base64 PNG. */
+  icon: string | null;
+}
+
+export interface ServerStatus {
+  motd: string;
+  online: number;
+  max: number;
+  latency_ms: number;
+  /** `data:` URL. */
+  icon: string | null;
+}

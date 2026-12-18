@@ -38,7 +38,7 @@ export async function watchGames() {
   });
 }
 
-export async function play(id: string) {
+export async function play(id: string, joinServer?: string) {
   if (isActive(id)) return;
   app.error = '';
   games.logs[id] = [];
@@ -52,7 +52,7 @@ export async function play(id: string) {
     exit_code: null,
   };
   try {
-    const { shared_account } = await api.launchInstance(id);
+    const { shared_account } = await api.launchInstance(id, joinServer);
     if (shared_account) showError(t('game.sharedAccount'));
   } catch (error) {
     delete games.status[id];

@@ -7,8 +7,8 @@ export const PAGES = ['home', 'instances', 'browse', 'skins', 'screenshots', 'se
 export type Page = (typeof PAGES)[number];
 
 export const app = $state({
-  page: 'home' as Page | 'logs' | 'content',
-  /** Instance shown on the content page. */
+  page: 'home' as Page | 'logs' | 'content' | 'servers',
+  /** Instance shown on the content and servers pages. */
   contentFor: '',
   settings: null as Settings | null,
   system: null as SystemInfo | null,

@@ -8,6 +8,9 @@ use super::rules::{allowed, Rule};
 use super::version::VersionJson;
 use crate::error::AppError;
 use crate::instance::options::Options;
+use crate::servers;
+
+const QUICK_PLAY: &str = "--quickPlayMultiplayer";
 
 /// Strings are taken as they are, objects only if their rules allow them.
 fn flatten(arguments: &[Value]) -> Result<Vec<String>, AppError> {
@@ -95,6 +98,26 @@ pub fn template(version: &VersionJson, options: &Options) -> Result<Vec<String>,
     Ok(command)
 }
 
+/// The arguments that make the game connect to `address` once it has started. Versions from 1.20 on
+/// list quick play in their version file; older ones take host and port.
+pub fn join_server(version: &VersionJson, address: &str) -> Result<Vec<String>, AppError> {
+    let parsed = servers::parse_address(address)?;
+    let quick_play = version.arguments.as_ref().is_some_and(|arguments| {
+        let mut game = arguments.game.iter();
+        game.any(|argument| argument.to_string().contains(QUICK_PLAY))
+    });
+    Ok(if quick_play {
+        vec![QUICK_PLAY.into(), address.into()]
+    } else {
+        vec![
+            "--server".into(),
+            parsed.host,
+            "--port".into(),
+            parsed.port.to_string(),
+        ]
+    })
+}
+
 /// Replaces every known `${name}` once. Unknown ones are left as they are.
 pub fn substitute(text: &str, values: &HashMap<&str, String>) -> String {
     let mut result = String::new();
@@ -161,6 +184,25 @@ mod tests {
         assert_eq!(command[3], "-Xss2M");
         assert!(command.contains(&"-Djava.library.path=${natives_directory}".to_string()));
         assert_eq!(command.last().unwrap(), "--fullscreen");
+    }
+
+    #[test]
+    fn joining_a_server_depends_on_the_version() {
+        let new = version(
+            r#"{"arguments":{"game":[{"rules":[{"action":"allow",
+                "features":{"is_quick_play_multiplayer":true}}],
+                "value":["--quickPlayMultiplayer","${quickPlayMultiplayer}"]}]}}"#,
+        );
+        assert_eq!(
+            join_server(&new, "example.com").unwrap(),
+            ["--quickPlayMultiplayer", "example.com"]
+        );
+        let old = version(r#"{"minecraftArguments":"--username x"}"#);
+        assert_eq!(
+            join_server(&old, "example.com:25570").unwrap(),
+            ["--server", "example.com", "--port", "25570"]
+        );
+        assert!(join_server(&old, "--demo").is_err());
     }
 
     #[test]
