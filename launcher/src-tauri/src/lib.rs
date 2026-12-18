@@ -12,6 +12,7 @@ mod launch;
 mod meta;
 mod paths;
 mod settings;
+mod skins;
 mod state;
 
 use tauri::Manager;
@@ -62,6 +63,16 @@ pub fn run() {
             commands::content::content_add_files,
             commands::content::content_updates,
             commands::content::instance_worlds,
+            commands::skins::skins_list,
+            commands::skins::skin_load,
+            commands::skins::skin_add,
+            commands::skins::skin_update,
+            commands::skins::skin_delete,
+            commands::skins::skin_current,
+            commands::skins::skin_apply,
+            commands::skins::skin_reset,
+            commands::skins::capes_list,
+            commands::skins::cape_select,
         ])
         .run(tauri::generate_context!());
 

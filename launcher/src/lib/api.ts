@@ -2,7 +2,12 @@
 import { invoke } from '@tauri-apps/api/core';
 import type {
   AccountList,
+  Cape,
   Category,
+  CurrentSkin,
+  Skin,
+  SkinDraft,
+  SkinVariant,
   ContentItem,
   ContentKind,
   ContentSource,
@@ -96,3 +101,19 @@ export const contentUpdates = (instanceId: string, kind: ContentKind) =>
   invoke<ContentUpdate[]>('content_updates', { instanceId, kind });
 export const instanceWorlds = (instanceId: string) =>
   invoke<string[]>('instance_worlds', { instanceId });
+
+export const listSkins = () => invoke<Skin[]>('skins_list');
+export const loadSkin = (input: string) => invoke<SkinDraft>('skin_load', { input });
+export const addSkin = (name: string, variant: SkinVariant, image: string) =>
+  invoke<Skin>('skin_add', { name, variant, image });
+export const updateSkin = (id: string, name: string, variant: SkinVariant) =>
+  invoke<void>('skin_update', { id, name, variant });
+export const deleteSkin = (id: string) => invoke<void>('skin_delete', { id });
+export const currentSkin = (accountId: string) =>
+  invoke<CurrentSkin | null>('skin_current', { accountId });
+export const applySkin = (accountId: string, skinId: string) =>
+  invoke<void>('skin_apply', { accountId, skinId });
+export const resetSkin = (accountId: string) => invoke<void>('skin_reset', { accountId });
+export const listCapes = (accountId: string) => invoke<Cape[]>('capes_list', { accountId });
+export const selectCape = (accountId: string, capeId: string | null) =>
+  invoke<void>('cape_select', { accountId, capeId });

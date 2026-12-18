@@ -5,7 +5,8 @@ use std::sync::atomic::Ordering;
 use serde::Serialize;
 use tauri::{AppHandle, Emitter, Manager, State};
 
-use crate::auth::{self, microsoft, offline, store, Account, AccountKind, AccountList};
+use crate::auth::{self, microsoft, offline, session, store, Account, AccountKind, AccountList};
+use crate::commands::skins;
 use crate::error::AppError;
 use crate::state::AppState;
 
@@ -37,8 +38,16 @@ pub fn account_select(state: State<'_, AppState>, id: String) -> Result<AccountL
 }
 
 #[tauri::command]
-pub fn account_remove(state: State<'_, AppState>, id: String) -> Result<AccountList, AppError> {
-    auth::remove(&state.paths(), &id)
+pub async fn account_remove(
+    state: State<'_, AppState>,
+    id: String,
+) -> Result<AccountList, AppError> {
+    let list = {
+        let _tokens = session::lock_tokens().await;
+        auth::remove(&state.paths(), &id)?
+    };
+    skins::forget_token().await;
+    Ok(list)
 }
 
 #[tauri::command]
@@ -62,10 +71,14 @@ pub async fn account_login_start(app: AppHandle) -> Result<microsoft::DeviceCode
         if cancelled() {
             return;
         }
-        let result = login.and_then(|login| {
-            store::save(&login.account.id, &login.refresh_token)?;
-            auth::add(&state.paths(), login.account)
-        });
+        let result = {
+            let _tokens = session::lock_tokens().await;
+            login.and_then(|login| {
+                store::save(&login.account.id, &login.refresh_token)?;
+                auth::add(&state.paths(), login.account)
+            })
+        };
+        skins::forget_token().await;
         let error = result.err().map(|error| error.to_string());
         // The window may be closed already; then there is nobody to tell.
         let _ = handle.emit(LOGIN_EVENT, LoginResult { error });

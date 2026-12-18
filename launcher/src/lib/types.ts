@@ -151,3 +151,34 @@ export interface ContentUpdate {
   source: ContentSource;
   project_id: string;
 }
+
+export type SkinVariant = 'classic' | 'slim';
+
+/** A library skin with its image as a data URL. */
+export interface Skin {
+  id: string;
+  name: string;
+  variant: SkinVariant;
+  added_at: string;
+  image: string;
+}
+
+/** A loaded skin that is not saved yet; `variant` is null when the source does not say. */
+export interface SkinDraft {
+  name: string;
+  variant: SkinVariant | null;
+  image: string;
+}
+
+export interface CurrentSkin {
+  image: string;
+  variant: SkinVariant;
+  skin_id: string | null;
+}
+
+export interface Cape {
+  id: string;
+  name: string;
+  image: string;
+  active: boolean;
+}

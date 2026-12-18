@@ -83,6 +83,11 @@ impl Paths {
         self.root().join("java")
     }
 
+    /// The skin library: `skins.json` and one PNG per skin.
+    pub fn skins_dir(&self) -> PathBuf {
+        self.root().join("skins")
+    }
+
     pub fn accounts_file(&self) -> PathBuf {
         self.root().join(ACCOUNTS_FILE)
     }
