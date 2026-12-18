@@ -13,6 +13,7 @@
   import Logs from './pages/Logs.svelte';
   import Placeholder from './pages/Placeholder.svelte';
   import Settings from './pages/Settings.svelte';
+  import Skins from './pages/Skins.svelte';
 
   onMount(() => {
     watchGames().catch(showError);
@@ -43,6 +44,8 @@
       <Browse />
     {:else if app.page === 'content'}
       <Content />
+    {:else if app.page === 'skins'}
+      <Skins />
     {:else if app.page === 'logs'}
       <Logs />
     {:else if app.page === 'settings'}
