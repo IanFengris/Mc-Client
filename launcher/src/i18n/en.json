@@ -211,5 +211,6 @@
   "servers.offline": "No answer",
   "servers.players": "{online}/{max} players",
   "servers.latency": "{ms} ms",
-  "servers.icon": "Icon of {name}"
+  "servers.icon": "Icon of {name}",
+  "servers.running": "Close the game to change the list: it overwrites it while running."
 }

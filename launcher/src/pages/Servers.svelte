@@ -52,8 +52,12 @@
     <IconButton icon="back" label={t('nav.instances')} onclick={() => (app.page = 'instances')} />
     <h1 class="mr-auto text-2xl">{instance?.name}: {t('nav.servers')}</h1>
     <Button icon="refresh" onclick={() => (round++, load())}>{t('servers.refresh')}</Button>
-    <Button icon="plus" onclick={() => dialog.show()}>{t('servers.add')}</Button>
+    <Button icon="plus" disabled={active} onclick={() => dialog.show()}>{t('servers.add')}</Button>
   </div>
+
+  {#if active}
+    <p class="text-sm text-(--muted)" role="status">{t('servers.running')}</p>
+  {/if}
 
   <ul class="flex flex-col gap-2">
     {#each servers as server, at (`${round}:${server.index}:${server.address}`)}
@@ -62,7 +66,7 @@
           {server}
           first={at === 0}
           last={at === servers.length - 1}
-          joinDisabled={active}
+          running={active}
           onjoin={() => play(app.contentFor, server.address)}
           onmove={(up) => run(() => api.moveServer(app.contentFor, server, up))}
           onedit={() => dialog.show(server)}
@@ -77,7 +81,12 @@
   </ul>
 </section>
 
-<ServerDialog bind:this={dialog} instanceId={app.contentFor} onsaved={load} />
+<ServerDialog
+  bind:this={dialog}
+  instanceId={app.contentFor}
+  onsaved={load}
+  onfailed={(message) => (showError(message), load())}
+/>
 <ConfirmDialog
   bind:open={asking}
   title={t('instances.delete')}

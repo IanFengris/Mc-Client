@@ -16,6 +16,8 @@ pub enum AppError {
     Zip(#[from] zip::result::ZipError),
     #[error("Minecraft rejected the sign-in. Try again, or sign in again.")]
     Unauthorized,
+    #[error("The server list changed in the meantime. Try again.")]
+    Stale,
     #[error("{0}")]
     Invalid(String),
 }
@@ -29,6 +31,7 @@ impl AppError {
             AppError::Keyring(_) => "keyring",
             AppError::Zip(_) => "zip",
             AppError::Unauthorized => "unauthorized",
+            AppError::Stale => "stale",
             AppError::Invalid(_) => "invalid",
         }
     }

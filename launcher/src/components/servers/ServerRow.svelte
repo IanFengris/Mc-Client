@@ -12,7 +12,7 @@
     server,
     first,
     last,
-    joinDisabled,
+    running,
     onjoin,
     onmove,
     onedit,
@@ -21,7 +21,8 @@
     server: Server;
     first: boolean;
     last: boolean;
-    joinDisabled: boolean;
+    /** The game overwrites the file while it runs, so nothing may be changed then. */
+    running: boolean;
     onjoin: () => void;
     onmove: (up: boolean) => void;
     onedit: () => void;
@@ -67,30 +68,32 @@
       {t(status === null ? 'servers.offline' : 'servers.pinging')}
     {/if}
   </p>
-  <Button variant="primary" icon="play" disabled={joinDisabled} onclick={onjoin}>
+  <Button variant="primary" icon="play" disabled={running} onclick={onjoin}>
     {t('servers.join')}
   </Button>
   <span class="flex">
     <IconButton
       icon="chevronUp"
       label={t('servers.up', { name: server.name })}
-      disabled={first}
+      disabled={running || first}
       onclick={() => onmove(true)}
     />
     <IconButton
       icon="chevron"
       label={t('servers.down', { name: server.name })}
-      disabled={last}
+      disabled={running || last}
       onclick={() => onmove(false)}
     />
     <IconButton
       icon="pencil"
       label={t('servers.editName', { name: server.name })}
+      disabled={running}
       onclick={onedit}
     />
     <IconButton
       icon="trash"
       label={t('servers.deleteName', { name: server.name })}
+      disabled={running}
       onclick={ondelete}
     />
   </span>

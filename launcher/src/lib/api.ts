@@ -123,16 +123,16 @@ export const selectCape = (accountId: string, capeId: string | null) =>
 export const listServers = (id: string) => invoke<Server[]>('servers_list', { id });
 export const addServer = (id: string, name: string, address: string) =>
   invoke<void>('server_add', { id, name, address });
+/** What the UI showed, so the backend notices if the file changed since. */
+const expected = (server: Server) => ({
+  index: server.index,
+  expectedName: server.name,
+  expectedAddress: server.address,
+});
 export const editServer = (id: string, server: Server, name: string, address: string) =>
-  invoke<void>('server_edit', {
-    id,
-    index: server.index,
-    expected: server.address,
-    name,
-    address,
-  });
+  invoke<void>('server_edit', { id, ...expected(server), name, address });
 export const deleteServer = (id: string, server: Server) =>
-  invoke<void>('server_delete', { id, index: server.index, expected: server.address });
+  invoke<void>('server_delete', { id, ...expected(server) });
 export const moveServer = (id: string, server: Server, up: boolean) =>
-  invoke<void>('server_move', { id, index: server.index, expected: server.address, up });
+  invoke<void>('server_move', { id, ...expected(server), up });
 export const pingServer = (address: string) => invoke<ServerStatus>('server_ping', { address });

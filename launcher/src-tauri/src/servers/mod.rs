@@ -6,6 +6,7 @@ pub mod ping;
 
 use std::collections::HashMap;
 use std::fs;
+use std::io::Write;
 use std::path::Path;
 
 use fastnbt::Value;
@@ -38,10 +39,6 @@ fn damaged() -> AppError {
     )
 }
 
-fn changed() -> AppError {
-    AppError::Invalid("The server list changed in the meantime. Try again.".into())
-}
-
 /// The whole file. A missing file is an empty one; a damaged one is never overwritten.
 fn read(game_dir: &Path) -> Result<Compound, AppError> {
     let bytes = match fs::read(game_dir.join(FILE)) {
@@ -58,7 +55,11 @@ fn write(game_dir: &Path, root: &Compound) -> Result<(), AppError> {
         .map_err(|error| AppError::Invalid(format!("Could not save the server list: {error}")))?;
     fs::create_dir_all(game_dir)?;
     let temporary = game_dir.join(TEMPORARY_FILE);
-    fs::write(&temporary, bytes)?;
+    let mut file = fs::File::create(&temporary)?;
+    file.write_all(&bytes)?;
+    // On disk before the rename, or a power cut could leave an empty list.
+    file.sync_all()?;
+    drop(file);
     fs::rename(&temporary, game_dir.join(FILE))?;
     Ok(())
 }
@@ -85,15 +86,27 @@ fn is_hidden(value: &Value) -> bool {
     matches!(value, Value::Compound(entry) if matches!(entry.get("hidden"), Some(Value::Byte(1))))
 }
 
-/// The entry the UI means. `expected` guards against the file having changed since it was listed.
+/// Name and address the UI showed, to notice that the file changed since it was listed.
+#[derive(Debug, Clone, Copy)]
+pub struct Expected<'a> {
+    pub name: &'a str,
+    pub address: &'a str,
+}
+
+/// The entry the UI means: still visible, with the same name and address.
 fn entry_at<'a>(
     list: &'a mut [Value],
     index: usize,
-    expected: &str,
+    expected: Expected,
 ) -> Result<&'a mut Compound, AppError> {
-    match list.get_mut(index) {
-        Some(Value::Compound(entry)) if text(entry, "ip") == expected => Ok(entry),
-        _ => Err(changed()),
+    let value = list.get_mut(index).filter(|value| !is_hidden(value));
+    match value {
+        Some(Value::Compound(entry))
+            if text(entry, "name") == expected.name && text(entry, "ip") == expected.address =>
+        {
+            Ok(entry)
+        }
+        _ => Err(AppError::Stale),
     }
 }
 
@@ -146,7 +159,7 @@ pub fn add(game_dir: &Path, name: &str, address: &str) -> Result<(), AppError> {
 pub fn edit(
     game_dir: &Path,
     index: usize,
-    expected: &str,
+    expected: Expected,
     name: &str,
     address: &str,
 ) -> Result<(), AppError> {
@@ -157,7 +170,7 @@ pub fn edit(
 }
 
 /// Removes the server at `index`.
-pub fn delete(game_dir: &Path, index: usize, expected: &str) -> Result<(), AppError> {
+pub fn delete(game_dir: &Path, index: usize, expected: Expected) -> Result<(), AppError> {
     let mut root = read(game_dir)?;
     let list = entries(&mut root)?;
     entry_at(list, index, expected)?;
@@ -166,7 +179,12 @@ pub fn delete(game_dir: &Path, index: usize, expected: &str) -> Result<(), AppEr
 }
 
 /// Swaps the server with the visible one above or below it. Does nothing at either end.
-pub fn move_by(game_dir: &Path, index: usize, expected: &str, up: bool) -> Result<(), AppError> {
+pub fn move_by(
+    game_dir: &Path,
+    index: usize,
+    expected: Expected,
+    up: bool,
+) -> Result<(), AppError> {
     let mut root = read(game_dir)?;
     let list = entries(&mut root)?;
     entry_at(list, index, expected)?;
@@ -201,6 +219,21 @@ mod tests {
         list(folder).unwrap().into_iter().map(|s| s.name).collect()
     }
 
+    fn expect<'a>(name: &'a str, address: &'a str) -> Expected<'a> {
+        Expected { name, address }
+    }
+
+    #[test]
+    fn duplicate_addresses_are_told_apart_by_name() {
+        let folder = game_dir("servers-duplicates");
+        add(&folder, "Twin", "play.example.com").unwrap();
+        assert!(delete(&folder, 0, expect("Twin", "play.example.com")).is_err());
+        // Hidden entries can't be changed even when name and address match.
+        assert!(delete(&folder, 1, expect("Direct", "10.0.0.1:25570")).is_err());
+        delete(&folder, 3, expect("Twin", "play.example.com")).unwrap();
+        assert_eq!(names(&folder), ["Survival", "Creative"]);
+    }
+
     #[test]
     fn reading_and_writing_keeps_everything() {
         let folder = game_dir("servers-roundtrip");
@@ -226,19 +259,25 @@ mod tests {
         add(&folder, "Local", "127.0.0.1").unwrap();
 
         // Moving skips the hidden entry between the first two.
-        move_by(&folder, 2, "creative.example.com:25566", true).unwrap();
-        assert_eq!(names(&folder), ["Creative", "Survival", "Local"]);
-        move_by(&folder, 0, "creative.example.com:25566", true).unwrap();
-
-        edit(
+        move_by(
             &folder,
             2,
-            "play.example.com",
-            "Renamed",
-            "play.example.com",
+            expect("Creative", "creative.example.com:25566"),
+            true,
         )
         .unwrap();
-        delete(&folder, 0, "creative.example.com:25566").unwrap();
+        assert_eq!(names(&folder), ["Creative", "Survival", "Local"]);
+        move_by(
+            &folder,
+            0,
+            expect("Creative", "creative.example.com:25566"),
+            true,
+        )
+        .unwrap();
+
+        let survival = expect("Survival", "play.example.com");
+        edit(&folder, 2, survival, "Renamed", "play.example.com").unwrap();
+        delete(&folder, 0, expect("Creative", "creative.example.com:25566")).unwrap();
         assert_eq!(names(&folder), ["Renamed", "Local"]);
         let mut root = read(&folder).unwrap();
         assert_eq!(entries(&mut root).unwrap().len(), 3);
@@ -247,7 +286,7 @@ mod tests {
     #[test]
     fn stale_and_bad_input_changes_nothing() {
         let folder = game_dir("servers-bad");
-        assert!(delete(&folder, 0, "other.example.com").is_err());
+        assert!(delete(&folder, 0, expect("Survival", "other.example.com")).is_err());
         assert!(add(&folder, " ", "host").is_err());
         assert!(add(&folder, "Name", "--demo").is_err());
         assert_eq!(fs::read(folder.join(FILE)).unwrap(), FIXTURE);

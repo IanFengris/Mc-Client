@@ -7,7 +7,16 @@
   import Modal from '../ui/Modal.svelte';
   import TextField from '../ui/TextField.svelte';
 
-  let { instanceId, onsaved }: { instanceId: string; onsaved: () => void } = $props();
+  let {
+    instanceId,
+    onsaved,
+    onfailed,
+  }: {
+    instanceId: string;
+    onsaved: () => void;
+    /** An edit failed because of the file, so the list is stale. */
+    onfailed: (message: string) => void;
+  } = $props();
 
   let open = $state(false);
   let editing = $state<Server>();
@@ -32,7 +41,12 @@
       open = false;
       onsaved();
     } catch (failure) {
-      error = (failure as AppError).message ?? String(failure);
+      const message = (failure as AppError).message ?? String(failure);
+      // Retrying a changed entry can never work; typing errors can be corrected here.
+      if (editing && (failure as AppError).code === 'stale') {
+        open = false;
+        onfailed(message);
+      } else error = message;
     }
   }
 </script>

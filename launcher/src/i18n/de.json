@@ -211,5 +211,6 @@
   "servers.offline": "Keine Antwort",
   "servers.players": "{online}/{max} Spieler",
   "servers.latency": "{ms} ms",
-  "servers.icon": "Symbol von {name}"
+  "servers.icon": "Symbol von {name}",
+  "servers.running": "Schließe das Spiel, um die Liste zu ändern: Es überschreibt sie, während es läuft."
 }

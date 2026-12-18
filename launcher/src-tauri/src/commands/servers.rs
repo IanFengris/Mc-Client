@@ -6,7 +6,7 @@ use tauri::State;
 
 use crate::error::AppError;
 use crate::instance;
-use crate::servers::{self, ping, Server};
+use crate::servers::{self, ping, Expected, Server};
 use crate::state::AppState;
 
 fn game_dir(state: &AppState, id: &str) -> Result<PathBuf, AppError> {
@@ -30,17 +30,22 @@ pub fn server_add(
     servers::add(&game_dir(&state, &id)?, &name, &address)
 }
 
-/// Changes a server. `expected` is the address the UI showed at `index`.
+/// Changes a server. The `expected_*` values are what the UI showed at `index`.
 #[tauri::command]
 pub fn server_edit(
     state: State<'_, AppState>,
     id: String,
     index: usize,
-    expected: String,
+    expected_name: String,
+    expected_address: String,
     name: String,
     address: String,
 ) -> Result<(), AppError> {
-    servers::edit(&game_dir(&state, &id)?, index, &expected, &name, &address)
+    let expected = Expected {
+        name: &expected_name,
+        address: &expected_address,
+    };
+    servers::edit(&game_dir(&state, &id)?, index, expected, &name, &address)
 }
 
 /// Removes a server.
@@ -49,9 +54,14 @@ pub fn server_delete(
     state: State<'_, AppState>,
     id: String,
     index: usize,
-    expected: String,
+    expected_name: String,
+    expected_address: String,
 ) -> Result<(), AppError> {
-    servers::delete(&game_dir(&state, &id)?, index, &expected)
+    let expected = Expected {
+        name: &expected_name,
+        address: &expected_address,
+    };
+    servers::delete(&game_dir(&state, &id)?, index, expected)
 }
 
 /// Moves a server one place up or down.
@@ -60,10 +70,15 @@ pub fn server_move(
     state: State<'_, AppState>,
     id: String,
     index: usize,
-    expected: String,
+    expected_name: String,
+    expected_address: String,
     up: bool,
 ) -> Result<(), AppError> {
-    servers::move_by(&game_dir(&state, &id)?, index, &expected, up)
+    let expected = Expected {
+        name: &expected_name,
+        address: &expected_address,
+    };
+    servers::move_by(&game_dir(&state, &id)?, index, expected, up)
 }
 
 /// MOTD, players and latency of one server.
