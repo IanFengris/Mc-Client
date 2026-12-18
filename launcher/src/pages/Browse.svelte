@@ -1,3 +1,10 @@
+<script module lang="ts">
+  // Kept outside the page so that leaving Browse during an install loses neither the busy state nor
+  // the Iris question; it is asked when the page shows again.
+  let installing = $state<string[]>([]);
+  const iris = $state({ ask: false, instanceId: '', shaderId: '' });
+</script>
+
 <script lang="ts">
   import { openUrl } from '@tauri-apps/plugin-opener';
   import Button from '../components/ui/Button.svelte';
@@ -31,14 +38,10 @@
   let hits = $state<SearchHit[]>([]);
   let world = $state('');
   let worlds = $state<string[]>([]);
-  let installing = $state<string[]>([]);
   let installed = $state<string[]>([]);
   let loading = $state(false);
   let more = $state(false);
   let curseforge = $state(false);
-  let askIris = $state(false);
-  // Instance that just got a shader and may need Iris.
-  let irisFor = '';
   let chosen = $state(app.settings?.selected_instance ?? '');
   // Only results of the newest search are shown.
   let latest = 0;
@@ -114,8 +117,7 @@
       installed.push(hit.project_id);
       const fabricLike = target.loader.type === 'fabric' || target.loader.type === 'quilt';
       if (kind === 'shader' && fabricLike) {
-        irisFor = target.id;
-        askIris = true;
+        Object.assign(iris, { ask: true, instanceId: target.id, shaderId: hit.project_id });
       }
     } catch (error) {
       showError(error);
@@ -123,8 +125,16 @@
     installing = installing.filter((id) => id !== hit.project_id);
   }
 
-  const installIris = () =>
-    api.installContent(irisFor, 'modrinth', 'mod', 'iris', null).catch(showError);
+  async function installIris() {
+    const { instanceId, shaderId } = iris;
+    installing.push(shaderId);
+    try {
+      await api.installContent(instanceId, 'modrinth', 'mod', 'iris', null);
+    } catch (error) {
+      showError(error);
+    }
+    installing = installing.filter((id) => id !== shaderId);
+  }
 </script>
 
 <section class="flex flex-col gap-3 p-6">
@@ -216,17 +226,17 @@
               {t('browse.page')}
             </Button>
             <Button
-              icon={done ? 'check' : 'download'}
+              icon={done && !installing.includes(hit.project_id) ? 'check' : 'download'}
               onclick={() => install(hit)}
               disabled={done ||
                 installing.includes(hit.project_id) ||
                 (kind === 'datapack' && !world)}
             >
               {t(
-                done
-                  ? 'browse.installed'
-                  : installing.includes(hit.project_id)
-                    ? 'browse.installing'
+                installing.includes(hit.project_id)
+                  ? 'browse.installing'
+                  : done
+                    ? 'browse.installed'
                     : 'browse.install',
               )}
             </Button>
@@ -243,7 +253,7 @@
 </section>
 
 <ConfirmDialog
-  bind:open={askIris}
+  bind:open={iris.ask}
   title="Iris"
   message={t('browse.needsIris')}
   confirmLabel={t('browse.install')}
