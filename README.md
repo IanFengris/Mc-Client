@@ -15,7 +15,8 @@ See [client-mod/README.md](client-mod/README.md).
 
 **Built but untested** (needs your own keys): Microsoft login, CurseForge.
 
-**Not built yet:** import/export and modpacks, screenshots, skins, server list, Rust (Horizon) instances. Linux has not been tried.
+**Not built yet:** import/export and modpacks, screenshots, skins, server list,
+Rust (Horizon) instances. Linux has not been tried.
 
 The roadmap is in [docs/PLAN.md](docs/PLAN.md), the code layout in
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
@@ -42,13 +43,13 @@ cd src-tauri && cargo test
 ## Releases and updates
 The launcher looks for `latest.json` in the newest GitHub release and installs only packages signed
 with the updater key. The public key is in `launcher/src-tauri/tauri.conf.json`; the private key is
-in `%USERPROFILE%\\.tauri\\mcclient.key` and must never be committed. **Back it up**: without it,
+in `%USERPROFILE%\.tauri\mcclient.key` and must never be committed. **Back it up**: without it,
 installed launchers can't be updated anymore. To build a signed release (PowerShell):
 
 ```powershell
 $env:TAURI_SIGNING_PRIVATE_KEY = "$env:USERPROFILE\.tauri\mcclient.key"
-$env:TAURI_SIGNING_PRIVATE_KEY_PASSWORD = ""   # the key has no password
-npm run tauri build -- --config '{\"bundle\":{\"createUpdaterArtifacts\":true}}'
+# The key has no password: press Enter if the build asks for one.
+npm run tauri build -- --config src-tauri/tauri.release.conf.json
 ```
 
 Then raise `version` in `tauri.conf.json` for every release and attach the installer and a
