@@ -265,6 +265,10 @@ impl Job<'_> {
         // Right after Java itself, so it also reaches a custom start command.
         if let Some(argument) = self.client_mod_argument() {
             command.insert(1.min(command.len()), argument);
+            // Only colours are lost if this fails, so the game still starts.
+            if let Err(error) = client_mod::write_theme(&game_dir, settings) {
+                eprintln!("Could not write the in-game theme: {error}");
+            }
         }
         Ok(Prepared { command, game_dir })
     }
