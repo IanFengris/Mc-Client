@@ -198,7 +198,7 @@ async fn play(
     };
 
     progress(app, &id, "running", "", 0, 0);
-    if let Some(game) = state.running().get_mut(&id) {
+    if let Some(game) = app.state::<AppState>().running().get_mut(&id) {
         game.playing = Some(Playing::new(&instance, chrono::Utc::now().timestamp()));
     }
     let started = std::time::Instant::now();
