@@ -9,7 +9,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use sha1::{Digest, Sha1};
 
-use super::{curseforge, is_compatible, mod_loaders, modrinth, ContentKind, Source};
+use super::{mod_loaders, modrinth, ContentKind};
 use crate::error::AppError;
 use crate::instance::{self, Instance};
 use crate::paths::{safe_join, write_json, Paths};
@@ -20,7 +20,6 @@ pub const DISABLED: &str = ".disabled";
 /// Where an installed file came from.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Record {
-    pub source: Source,
     pub project_id: String,
     pub version_id: String,
     pub title: String,
@@ -40,7 +39,6 @@ pub struct Item {
 #[derive(Debug, Serialize)]
 pub struct Update {
     pub file_name: String,
-    pub source: Source,
     pub project_id: String,
 }
 
@@ -249,31 +247,11 @@ pub async fn updates(
     instance: &Instance,
     kind: ContentKind,
 ) -> Result<Vec<Update>, AppError> {
-    let records = records(paths, &instance.id)?;
     let mut hashes = HashMap::new();
     let mut result = Vec::new();
     for item in list(paths, &instance.id, kind)? {
-        let record = records.get(&item.file_name);
-        match record.filter(|r| r.source == Source::CurseForge) {
-            // shortcut: CurseForge files added by hand are not recognised; needs fingerprints.
-            Some(record) if curseforge::API_KEY.is_some() => {
-                let project = &record.project_id;
-                let files = curseforge::files(client, kind, instance, project).await?;
-                let newest = files.iter().find(|f| is_compatible(kind, f, instance));
-                if newest.is_some_and(|f| f.version_id != record.version_id) {
-                    result.push(Update {
-                        file_name: item.file_name,
-                        source: Source::CurseForge,
-                        project_id: project.clone(),
-                    });
-                }
-            }
-            Some(_) => {}
-            None => {
-                let path = existing(paths, &instance.id, kind, &item.file_name)?;
-                hashes.insert(hex::encode(Sha1::digest(fs::read(path)?)), item.file_name);
-            }
-        }
+        let path = existing(paths, &instance.id, kind, &item.file_name)?;
+        hashes.insert(hex::encode(Sha1::digest(fs::read(path)?)), item.file_name);
     }
     if hashes.is_empty() {
         return Ok(result);
@@ -290,7 +268,6 @@ pub async fn updates(
         if let Some(name) = hashes.get(&hash).filter(|_| changed) {
             result.push(Update {
                 file_name: name.clone(),
-                source: Source::Modrinth,
                 project_id: file.project_id,
             });
         }
@@ -347,6 +324,13 @@ mod tests {
         replace(&paths, &id, ContentKind::Mod, "old.jar", "new.jar", false).unwrap();
         assert!(!mods.join("old.jar.disabled").exists());
         assert!(mods.join("new.jar.disabled").exists() && !mods.join("new.jar").exists());
+    }
+
+    #[test]
+    fn records_with_an_old_source_key_still_load() {
+        let json = r#"{"a.jar":{"source":"old","project_id":"1","version_id":"2","title":"A","icon_url":null}}"#;
+        let records: HashMap<String, Record> = serde_json::from_str(json).unwrap();
+        assert_eq!(records["a.jar"].project_id, "1");
     }
 
     #[test]

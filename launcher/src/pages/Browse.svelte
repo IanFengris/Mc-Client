@@ -19,18 +19,11 @@
   import { KINDS } from '../lib/content';
   import { t } from '../lib/i18n.svelte';
   import { app, showError } from '../lib/stores.svelte';
-  import {
-    describe,
-    type Category,
-    type ContentKind,
-    type ContentSource,
-    type SearchHit,
-  } from '../lib/types';
+  import { describe, type Category, type ContentKind, type SearchHit } from '../lib/types';
 
   const SEARCH_DELAY_MS = 300;
   const PAGE_SIZE = 20;
 
-  let source = $state<ContentSource>('modrinth');
   let kind = $state<ContentKind>('mod');
   let query = $state('');
   let category = $state('');
@@ -41,12 +34,9 @@
   let installed = $state<string[]>([]);
   let loading = $state(false);
   let more = $state(false);
-  let curseforge = $state(false);
   let chosen = $state(app.settings?.selected_instance ?? '');
   // Only results of the newest search are shown.
   let latest = 0;
-
-  api.curseforgeAvailable().then((available) => (curseforge = available));
 
   const instances = $derived(app.instances.filter((instance) => instance.kind === 'java'));
   const instance = $derived(instances.find((i) => i.id === chosen) ?? instances[0]);
@@ -57,14 +47,7 @@
     const request = ++latest;
     loading = true;
     try {
-      const found = await api.searchContent(
-        instance.id,
-        source,
-        kind,
-        query,
-        category || null,
-        offset,
-      );
+      const found = await api.searchContent(instance.id, kind, query, category || null, offset);
       if (request !== latest) return;
       hits = offset ? [...hits, ...found] : found;
       more = found.length === PAGE_SIZE;
@@ -74,18 +57,18 @@
     if (request === latest) loading = false;
   }
 
-  // Categories differ per source and kind.
+  // Categories differ per kind.
   $effect(() => {
     category = '';
     api
-      .contentCategories(source, kind)
+      .contentCategories(kind)
       .then((list) => (categories = list))
       .catch(showError);
   });
 
   $effect(() => {
     // Named so the effect runs again when one of them changes.
-    void [instance?.id, source, kind, query, category];
+    void [instance?.id, kind, query, category];
     const timer = setTimeout(() => search(), SEARCH_DELAY_MS);
     return () => clearTimeout(timer);
   });
@@ -107,13 +90,7 @@
     const target = instance;
     installing.push(hit.project_id);
     try {
-      await api.installContent(
-        target.id,
-        source,
-        kind,
-        hit.project_id,
-        kind === 'datapack' ? world : null,
-      );
+      await api.installContent(target.id, kind, hit.project_id, kind === 'datapack' ? world : null);
       installed.push(hit.project_id);
       const fabricLike = target.loader.type === 'fabric' || target.loader.type === 'quilt';
       if (kind === 'shader' && fabricLike) {
@@ -129,7 +106,7 @@
     const { instanceId, shaderId } = iris;
     installing.push(shaderId);
     try {
-      await api.installContent(instanceId, 'modrinth', 'mod', 'iris', null);
+      await api.installContent(instanceId, 'mod', 'iris', null);
     } catch (error) {
       showError(error);
     }
@@ -150,18 +127,6 @@
         value={instance.id}
         options={instances.map((i) => ({ value: i.id, label: `${i.name} · ${describe(i)}` }))}
         onchange={(id) => (chosen = id)}
-      />
-      <Select
-        aria-label={t('browse.source')}
-        bind:value={() => source, (value) => (source = value as ContentSource)}
-        options={[
-          { value: 'modrinth', label: 'Modrinth' },
-          {
-            value: 'curseforge',
-            label: `CurseForge${curseforge ? '' : ` (${t('browse.noKey')})`}`,
-            disabled: !curseforge,
-          },
-        ]}
       />
       <Tabs
         label={t('nav.browse')}

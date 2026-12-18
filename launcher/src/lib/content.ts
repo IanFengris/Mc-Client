@@ -1,6 +1,6 @@
 /** Shared helpers for browsing and managing content. */
 import * as api from './api';
-import type { ContentKind, ContentSource, Instance } from './types';
+import type { ContentKind, Instance } from './types';
 
 export const KINDS: ContentKind[] = ['mod', 'resourcepack', 'shader', 'datapack'];
 
@@ -34,7 +34,7 @@ export async function installOptimization(instance: Instance): Promise<string[]>
   const skipped: string[] = [];
   for (const slug of OPTIMIZATION[instance.loader.type] ?? []) {
     try {
-      await api.installContent(instance.id, 'modrinth' as ContentSource, 'mod', slug, null);
+      await api.installContent(instance.id, 'mod', slug, null);
     } catch {
       skipped.push(slug);
     }

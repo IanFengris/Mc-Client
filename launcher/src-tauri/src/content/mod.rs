@@ -1,6 +1,5 @@
 //! Downloadable content and the rule that decides what fits an instance.
 
-pub mod curseforge;
 pub mod install;
 pub mod local;
 pub mod modrinth;
@@ -28,13 +27,6 @@ impl ContentKind {
             ContentKind::DataPack => "datapacks",
         }
     }
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
-#[serde(rename_all = "lowercase")]
-pub enum Source {
-    Modrinth,
-    CurseForge,
 }
 
 /// One search result.

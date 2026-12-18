@@ -1,7 +1,6 @@
 //! Creates a new instance from an archive.
 
 mod archive;
-mod curseforge;
 mod download;
 pub mod mrpack;
 mod prism;
@@ -32,14 +31,6 @@ pub struct Remote {
     pub size: Option<u64>,
 }
 
-/// A file the user has to fetch by hand.
-#[derive(Debug, Serialize)]
-pub struct ManualFile {
-    /// Where to put it, relative to the game folder.
-    pub path: String,
-    pub url: Option<String>,
-}
-
 /// What an archive asks for, whatever its format.
 #[derive(Default)]
 pub struct Plan {
@@ -52,9 +43,6 @@ pub struct Plan {
     pub downloads: Vec<Remote>,
     /// Modpack rule: redirects must stay on the allowed hosts too.
     pub restrict_hosts: bool,
-    /// CurseForge file IDs still to be looked up.
-    pub curseforge: Vec<u64>,
-    pub manual: Vec<ManualFile>,
     /// Folders inside the archive whose content goes into the game folder, later ones win.
     pub folders: Vec<String>,
 }
@@ -62,7 +50,6 @@ pub struct Plan {
 #[derive(Serialize)]
 pub struct Imported {
     pub instance: Instance,
-    pub manual: Vec<ManualFile>,
 }
 
 fn unsupported() -> AppError {
@@ -141,9 +128,6 @@ fn read_plan(archive: &mut Archive) -> Result<Plan, AppError> {
     }
     if has(mrpack::INDEX) {
         return mrpack::plan(archive);
-    }
-    if has(curseforge::MANIFEST) {
-        return curseforge::plan(archive);
     }
     // Some Prism exports wrap everything in one folder.
     let root = archive.files.iter().find_map(|file| {
@@ -276,10 +260,7 @@ pub async fn import(
 ) -> Result<Imported, AppError> {
     progress("reading", 0, 0);
     let mut archive = Archive::open(file)?;
-    let mut plan = read_plan(&mut archive)?;
-    if !plan.curseforge.is_empty() {
-        curseforge::resolve(http, &mut plan).await?;
-    }
+    let plan = read_plan(&mut archive)?;
     let mut instance = super::build(setup(http, paths, &plan).await?)?;
     instance.options = plan.options;
     let folder = super::dir(paths, &instance.id)?;
@@ -300,10 +281,7 @@ pub async fn import(
         let _ = fs::remove_dir_all(&folder);
         return Err(error);
     }
-    Ok(Imported {
-        instance,
-        manual: plan.manual,
-    })
+    Ok(Imported { instance })
 }
 
 #[cfg(test)]

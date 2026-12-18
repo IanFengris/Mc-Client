@@ -3,15 +3,13 @@ import { listen } from '@tauri-apps/api/event';
 import * as api from '../../lib/api';
 import { t } from '../../lib/i18n.svelte';
 import { loadInstances, showError } from '../../lib/stores.svelte';
-import type { Imported, ImportProgress } from '../../lib/types';
+import type { ImportProgress } from '../../lib/types';
 import { toast } from '../ui/toast.svelte';
 
 export const ARCHIVES = ['zip', 'mrpack'];
 
 export const importing = $state({
   progress: null as ImportProgress | null,
-  /** Files of the last import the user has to fetch by hand. */
-  manual: [] as Imported['manual'],
 });
 
 export async function importArchive(path: string) {
@@ -22,8 +20,7 @@ export async function importArchive(path: string) {
     stopListening = await listen<ImportProgress>('task://progress', (event) => {
       importing.progress = event.payload;
     });
-    const { instance, manual } = await api.importInstance(path);
-    importing.manual = manual;
+    const { instance } = await api.importInstance(path);
     await loadInstances();
     toast(t('import.done', { name: instance.name }), 'success');
   } catch (error) {

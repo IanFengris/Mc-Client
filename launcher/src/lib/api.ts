@@ -10,7 +10,6 @@ import type {
   SkinVariant,
   ContentItem,
   ContentKind,
-  ContentSource,
   ContentUpdate,
   SearchHit,
   DeviceCode,
@@ -71,29 +70,25 @@ export const clientModAvailable = (mcVersion: string) =>
 export const setOptions = (id: string, options: Options) =>
   invoke<Instance>('instance_set_options', { id, options });
 
-export const curseforgeAvailable = () => invoke<boolean>('curseforge_available');
 export const searchContent = (
   instanceId: string,
-  source: ContentSource,
   kind: ContentKind,
   query: string,
   category: string | null,
   offset: number,
-) => invoke<SearchHit[]>('content_search', { instanceId, source, kind, query, category, offset });
-export const contentCategories = (source: ContentSource, kind: ContentKind) =>
-  invoke<Category[]>('content_categories', { source, kind });
+) => invoke<SearchHit[]>('content_search', { instanceId, kind, query, category, offset });
+export const contentCategories = (kind: ContentKind) =>
+  invoke<Category[]>('content_categories', { kind });
 export const installContent = (
   instanceId: string,
-  source: ContentSource,
   kind: ContentKind,
   projectId: string,
   world: string | null,
-) => invoke<string[]>('content_install', { instanceId, source, kind, projectId, world });
+) => invoke<string[]>('content_install', { instanceId, kind, projectId, world });
 export const updateContent = (instanceId: string, kind: ContentKind, update: ContentUpdate) =>
   invoke<void>('content_update', {
     instanceId,
     kind,
-    source: update.source,
     projectId: update.project_id,
     fileName: update.file_name,
   });

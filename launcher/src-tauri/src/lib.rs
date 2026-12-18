@@ -65,7 +65,6 @@ pub fn run() {
             commands::launch::client_mod_available,
             commands::launch::launch_command_preview,
             commands::launch::instance_set_options,
-            commands::content::curseforge_available,
             commands::content::content_search,
             commands::content::content_categories,
             commands::content::content_install,

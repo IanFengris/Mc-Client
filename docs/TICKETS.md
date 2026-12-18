@@ -191,13 +191,12 @@ Frontend `pages/Skins.svelte` + `components/skins/`:
 - **Done when:** a server added in the launcher shows in Minecraft's multiplayer list, and Join connects (test against a local vanilla server as before).
 
 ### T6: Import / export (wave 3), PLAN M7 exactly
-- Follow the M7 section of `docs/PLAN.md` exactly: own zip, `.mrpack` export, import of own zip, mrpack, CurseForge `manifest.json` and Prism `mmc-pack.json`.
+- Follow the M7 section of `docs/PLAN.md` exactly: own zip, `.mrpack` export, import of own zip, mrpack and Prism `mmc-pack.json`.
 - Zip-slip protection uses `paths::safe_join`. An unsupported loader is rejected with "Unsupported mod loader".
 - Progress goes through the existing task/progress events (look at how install reports progress).
 - UI:
   - "Import" button on Instances plus drag & drop of a .zip/.mrpack onto the window
   - Export in the instance ContextMenu: Modal with a format choice, a folder checkbox tree (logs/crash-reports/natives excluded by default, saves optional) and for mrpack a version field
-  - CurseForge files without a download URL are listed with manual links
 - Unit tests: mrpack export → import round-trip; a zip-slip entry is rejected.
 - **Done when:** a Fabric instance exported as mrpack and re-imported launches with the same mods, and a real Modrinth modpack (e.g. a small Fabric pack .mrpack) imports and launches.
 

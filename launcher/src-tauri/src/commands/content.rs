@@ -6,21 +6,15 @@ use tauri::{AppHandle, Manager, State};
 
 use crate::content::install::{install, Request};
 use crate::content::local::{self, Item, Update};
-use crate::content::{curseforge, modrinth, Category, ContentKind, Hit, Source};
+use crate::content::{modrinth, Category, ContentKind, Hit};
 use crate::error::AppError;
 use crate::instance;
 use crate::state::AppState;
 
 #[tauri::command]
-pub fn curseforge_available() -> bool {
-    curseforge::API_KEY.is_some()
-}
-
-#[tauri::command]
 pub async fn content_search(
     state: State<'_, AppState>,
     instance_id: String,
-    source: Source,
     kind: ContentKind,
     query: String,
     category: Option<String>,
@@ -28,31 +22,21 @@ pub async fn content_search(
 ) -> Result<Vec<Hit>, AppError> {
     let instance = instance::get(&state.paths(), &instance_id)?;
     let (http, category) = (&state.http, category.as_deref());
-    match source {
-        Source::Modrinth => modrinth::search(http, kind, &instance, &query, category, offset).await,
-        Source::CurseForge => {
-            curseforge::search(http, kind, &instance, &query, category, offset).await
-        }
-    }
+    modrinth::search(http, kind, &instance, &query, category, offset).await
 }
 
 #[tauri::command]
 pub async fn content_categories(
     state: State<'_, AppState>,
-    source: Source,
     kind: ContentKind,
 ) -> Result<Vec<Category>, AppError> {
-    match source {
-        Source::Modrinth => modrinth::categories(&state.http, kind).await,
-        Source::CurseForge => curseforge::categories(&state.http, kind).await,
-    }
+    modrinth::categories(&state.http, kind).await
 }
 
 #[tauri::command]
 pub async fn content_install(
     app: AppHandle,
     instance_id: String,
-    source: Source,
     kind: ContentKind,
     project_id: String,
     world: Option<String>,
@@ -61,7 +45,6 @@ pub async fn content_install(
     let paths = state.paths().clone();
     let instance = instance::get(&paths, &instance_id)?;
     let request = Request {
-        source,
         kind,
         project_id: &project_id,
         world: world.as_deref(),
@@ -76,7 +59,6 @@ pub async fn content_install(
 pub async fn content_update(
     app: AppHandle,
     instance_id: String,
-    source: Source,
     kind: ContentKind,
     project_id: String,
     file_name: String,
@@ -88,7 +70,6 @@ pub async fn content_update(
         .iter()
         .any(|item| item.file_name == file_name && item.enabled);
     let request = Request {
-        source,
         kind,
         project_id: &project_id,
         world: None,

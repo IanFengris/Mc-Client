@@ -123,7 +123,6 @@ export interface LogLine {
 }
 
 export type ContentKind = 'mod' | 'resourcepack' | 'shader' | 'datapack';
-export type ContentSource = 'modrinth' | 'curseforge';
 
 export interface SearchHit {
   project_id: string;
@@ -150,7 +149,6 @@ export interface ContentItem {
 
 export interface ContentUpdate {
   file_name: string;
-  source: ContentSource;
   project_id: string;
 }
 
@@ -212,8 +210,6 @@ export interface ImportProgress {
 
 export interface Imported {
   instance: Instance;
-  /** Files the pack wants that their authors only allow to download by hand. */
-  manual: { path: string; url: string | null }[];
 }
 
 export interface Server {

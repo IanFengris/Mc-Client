@@ -17,8 +17,8 @@ Not an official Minecraft product. Not approved by or associated with Mojang, Mi
 | Area | What it does |
 |---|---|
 | **Instances** | Vanilla, Fabric, Quilt and Forge. Each instance has its own game folder, Java, memory and start settings. Clone, edit, open the folder, delete. Several games can run at once, each with live logs and a Stop button. |
-| **Content** | Search and install mods, resource packs and shaders from Modrinth and CurseForge. Enable or disable installed mods without deleting them. |
-| **Packs** | Import and export modpacks: own zip, `.mrpack` (Modrinth), CurseForge and Prism packs. Drag a file onto the window or use the Import button. Export lets you choose the folders to include. |
+| **Content** | Search and install mods, resource packs and shaders from Modrinth. Enable or disable installed mods without deleting them. |
+| **Packs** | Import and export modpacks: own zip, `.mrpack` (Modrinth) and Prism packs. Drag a file onto the window or use the Import button. Export lets you choose the folders to include. |
 | **Accounts** | Microsoft login (device code) and offline accounts. Several accounts, switchable from the sidebar. |
 | **Skins** | A skin library with a 3D preview. Add skins from a PNG file, a Minecraft username or a URL; pick classic or slim; apply a skin and choose a cape (Microsoft accounts). |
 | **Screenshots** | A gallery of every instance's screenshots with a viewer: copy, open, show in folder, delete. |
@@ -48,7 +48,7 @@ Everything above is built and was clicked through in the running app on Windows.
 
 **Not tested yet** (needs your own keys or account, or another system):
 - Microsoft login, applying skins and capes, starting Horizon's game directly
-- CurseForge, the real Discord app, installing an update
+- The real Discord app, installing an update
 - Linux (the code targets it, but it has never been run there)
 - The Right Shift menu in the real game on versions other than 1.21.4
 
@@ -115,7 +115,6 @@ Read at build time. Never commit them.
 | Variable | Enables |
 |---|---|
 | `MS_CLIENT_ID` | Microsoft login |
-| `CURSEFORGE_API_KEY` | CurseForge search |
 | `DISCORD_APP_ID` | Discord Rich Presence |
 
 Without a key the matching feature stays switched off.

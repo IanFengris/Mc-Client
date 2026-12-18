@@ -13,7 +13,7 @@ Prism is C++/Qt, so this is a **rewrite with matching features**, not a code for
 3. Supported mod loaders are exactly **Vanilla, Fabric, Quilt, Forge**. Do not add, mention or prepare for any other loader. If an imported modpack requests another loader, show "Unsupported mod loader" and abort.
 4. Target OSes are **Windows x64 and Linux x64**. macOS is out of scope.
 5. The app name is a placeholder: `APP_NAME = "McClient"` in `src-tauri/src/app.rs`, `productName` in `tauri.conf.json`, and `appName` in `src/lib/app.ts`. Never hard-code the name anywhere else.
-6. **Never commit secrets.** The Microsoft client ID, CurseForge API key and Discord app ID are read at **build time** with `option_env!("MS_CLIENT_ID")`, `option_env!("CURSEFORGE_API_KEY")` and `option_env!("DISCORD_APP_ID")`. When a key is missing, that feature is disabled in the UI with a hint and nothing crashes.
+6. **Never commit secrets.** The Microsoft client ID and Discord app ID are read at **build time** with `option_env!("MS_CLIENT_ID")` and `option_env!("DISCORD_APP_ID")`. When a key is missing, that feature is disabled in the UI with a hint and nothing crashes.
 7. Do not use the Minecraft logo or Mojang branding. Text like "for Minecraft: Java Edition" is fine.
 8. Keep it simple: no abstraction layers nobody asked for, and no database. Data is stored as **JSON files**.
 9. Every milestone ends with its **"Done when"** checklist passing.
@@ -68,7 +68,7 @@ Prism is C++/Qt, so this is a **rewrite with matching features**, not a code for
         meta/{mod.rs, mojang.rs, rules.rs, fabric.rs, quilt.rs, forge.rs, java_runtime.rs}
         instance/{mod.rs, model.rs, create.rs, export.rs, import.rs, mods_list.rs}
         launch/{mod.rs, install.rs, classpath.rs, args.rs, natives.rs, process.rs, log_parser.rs}
-        content/{mod.rs, modrinth.rs, curseforge.rs, murmur2.rs, filter.rs, install.rs, updates.rs, presets.rs}
+        content/{mod.rs, modrinth.rs, filter.rs, install.rs, updates.rs, presets.rs}
         servers.rs               (servers.dat)
         skins.rs
         screenshots.rs
@@ -284,22 +284,13 @@ Implement them **in this order**. Each milestone is one or more commits.
 
 **Done when:** Vanilla 1.21.x, 1.8.9 and 1.12.2, Fabric 1.21.x, Quilt 1.21.x, and Forge 1.20.1 + 1.12.2 all reach the title screen. Two instances run at the same time with the same account. Logs stream live, a custom command works, and the memory settings show up in the process args.
 
-### M5: Content browser (Modrinth + CurseForge)
+### M5: Content browser (Modrinth)
 **Modrinth** (`content/modrinth.rs`, base `https://api.modrinth.com/v2`, no key):
 - Search: `GET /search?query=..&index=relevance|downloads|newest|updated&offset=..&limit=20&facets=<json>`. `facets` is AND across the outer array and OR within an inner array, e.g. `[["project_type:mod"],["versions:1.21.4"],["categories:fabric"],["categories:optimization"]]`.
 - Project types: `mod`, `modpack`, `resourcepack`, `shader`, `datapack`. Check the exact facet for data packs against the live API (`GET /tag/project_type`). Categories come from `GET /tag/category` (filter by `project_type`, show with icons).
 - Versions: `GET /project/<id>/version?loaders=["fabric"]&game_versions=["1.21.4"]`. Each version has `files[] {url, filename, hashes.sha1, hashes.sha512, primary}` and `dependencies[] {project_id, version_id, dependency_type: required|optional|incompatible|embedded}`.
 - Update check: `POST /version_files/update` with `{ "hashes": [...sha1], "algorithm": "sha1", "loaders": [...], "game_versions": ["<mc>"] }`.
 - Identify unknown jars: `POST /version_files` with `{ "hashes": [...], "algorithm": "sha1" }`.
-
-**CurseForge** (`content/curseforge.rs`, base `https://api.curseforge.com`, header `x-api-key: <CURSEFORGE_API_KEY>`, Minecraft `gameId=432`):
-- Search: `GET /v1/mods/search?gameId=432&classId=<c>&searchFilter=..&gameVersion=<mc>&modLoaderType=<l>&categoryId=..&sortField=2&sortOrder=desc&index=..&pageSize=20`.
-- classId: mods `6`, modpacks `4471`, resource packs `12`, shaders `6552`, data packs `6945`. Verify them once via `GET /v1/categories?gameId=432&classesOnly=true`.
-- modLoaderType: Forge `1`, Fabric `4`, Quilt `5`. Categories come from `GET /v1/categories?gameId=432&classId=<c>`.
-- Files: `GET /v1/mods/<modId>/files?gameVersion=<mc>&modLoaderType=<l>`. `downloadUrl` can be `null` (the author blocked third-party downloads); then show "Download manually on CurseForge" with a link and don't install.
-- Batch files: `POST /v1/mods/files {"fileIds":[...]}`. Dependencies: `file.dependencies[] {modId, relationType}`, where `3` = required.
-- Fingerprints (identify jars, update checks): `POST /v1/fingerprints {"fingerprints":[...]}`. The fingerprint is **MurmurHash2, seed 1**, computed over the file bytes **with bytes 9, 10, 13 and 32 removed**. Write it yourself in `content/murmur2.rs` with a unit test against a known value.
-- Without an API key, hide the CurseForge tab and show "CurseForge needs an API key (see README)".
 
 **Compatibility filter (must be enforced in the backend, not only the UI)**, in `content/filter.rs`, `fn is_compatible(kind, file_meta, instance) -> bool`:
 - mods: game versions contain `instance.mc_version` **and** loaders contain the instance loader. A Quilt instance also accepts `fabric`. A Vanilla instance accepts no mods.
@@ -315,19 +306,19 @@ Implement them **in this order**. Each milestone is one or more commits.
 - Resolve **required dependencies** recursively with the same filter. If any dependency has no compatible version, abort and name it.
 - If the instance has a mod that this file lists as `incompatible`, warn first.
 - When installing a shader on a Fabric/Quilt instance without Iris, offer "Install Iris + Sodium too".
-- Record the result in `minecraft/.launcher/content.json`: `{ "<filename>": { "source": "modrinth"|"curseforge", "project_id", "version_id"|"file_id", "title", "icon_url", "kind" } }`.
+- Record the result in `minecraft/.launcher/content.json`: `{ "<filename>": { "project_id", "version_id", "title", "icon_url", "kind" } }`.
 
 **Optimization preset** (`content/presets.rs`): a "Install optimization mods" button on Fabric/Quilt/Forge instances. It installs those of these Modrinth slugs that have a compatible version and lists the skipped ones:
 - Fabric/Quilt: `sodium`, `lithium`, `ferrite-core`, `modernfix`, `immediatelyfast`, `entityculling`, `dynamic-fps`, `iris` (optional checkbox).
 - Forge: `ferrite-core`, `modernfix`, `entityculling`, `embeddium`.
 
 **UI**:
-- Browse page: source tabs (Modrinth / CurseForge), type tabs (Mods, Modpacks, Resource Packs, Data Packs, Shaders), category chips, sort, and search with a 300 ms debounce.
+- Browse page: type tabs (Mods, Modpacks, Resource Packs, Data Packs, Shaders), category chips, sort, and search with a 300 ms debounce.
 - A **target instance picker** at the top. The version + loader filter is locked to that instance and shown as a chip.
 - Result cards: icon, title, author, downloads, short text and an "Install" button (shows "Installed" if it's in content.json). Clicking a card opens a detail drawer (description rendered as markdown, gallery, versions list).
 - A modpack's install button opens "Create instance from modpack".
 
-**Done when:** searching "sodium" for a 1.21.x Fabric instance installs it plus its dependencies. A 26.x-only mod can't be installed (the button is disabled with a tooltip, and a direct backend call returns Incompatible). Category filters change the results, CurseForge works with a key, data pack install asks for a world, and the tests pass.
+**Done when:** searching "sodium" for a 1.21.x Fabric instance installs it plus its dependencies. A 26.x-only mod can't be installed (the button is disabled with a tooltip, and a direct backend call returns Incompatible). Category filters change the results, data pack install asks for a world, and the tests pass.
 
 ### M6: Mod management
 - `instance_list_content(id, kind)` scans the folder. For mods it reads metadata from the jar:
@@ -335,7 +326,7 @@ Implement them **in this order**. Each milestone is one or more commits.
   - Fall back to `content.json`, then to the file name.
   - Icons are returned as base64 or cached to `cache/icons/<sha1>.png`.
 - **Enable/disable**: rename `x.jar` ↔ `x.jar.disabled` (same for resource/shader packs: `.zip` ↔ `.zip.disabled`). Disabled mods aren't loaded by any loader. The list shows a toggle per row plus bulk actions.
-- **Update checker**: collect sha1s, then ask Modrinth `version_files/update` and CurseForge fingerprints (for files whose source is curseforge or unknown). Show "Update available" badges, then "Update" / "Update all": download the new file, delete the old one and update content.json. Show changelogs from the version data.
+- **Update checker**: collect sha1s, then ask Modrinth `version_files/update`. Show "Update available" badges, then "Update" / "Update all": download the new file, delete the old one and update content.json. Show changelogs from the version data.
 - Delete with confirmation. "Open folder". Drag & drop jars/zips onto the list to add them (copy into the right folder).
 
 **Done when:** a disabled mod isn't loaded (check the Fabric mod count in the log), and an older Sodium version shows an update which updates correctly.
@@ -347,7 +338,6 @@ Implement them **in this order**. Each milestone is one or more commits.
 - **Import** (`instance/import.rs`): look at the zip contents.
   - `instance.json` → our format.
   - `modrinth.index.json` → mrpack: create the instance from `dependencies`, download `files` (verify sha1, skip files whose `env.client == "unsupported"`), then extract `overrides/` and after that `client-overrides/` into `minecraft/`. Only allow file paths that stay inside the instance dir (**reject `..` and absolute paths: zip-slip protection**).
-  - `manifest.json` with `"manifestType": "minecraftModpack"` → CurseForge pack: `minecraft.version`, and the loader comes from `minecraft.modLoaders[primary].id` (`"forge-47.2.0"`, `"fabric-0.16.10"`, `"quilt-..."`). Fetch the files via `POST /v1/mods/files` and download them. Files with a null `downloadUrl` get a list of manual links. Extract the `overrides` folder.
   - `mmc-pack.json` + `instance.cfg` → Prism/MultiMC export: read the components `net.minecraft`, `net.fabricmc.fabric-loader`, `org.quiltmc.quilt-loader` and `net.minecraftforge`, then copy `.minecraft/` or `minecraft/`.
   - Any other loader → "Unsupported mod loader".
 - UI: an "Import" button on the Instances page (file dialog + drag & drop onto the window); "Export" in the instance menu.
@@ -490,7 +480,7 @@ Start with one MC version. Once v1 works, add more 1.21.x versions with **Stonec
 ---
 
 ## 9. Tests and verification
-**Rust unit tests (`cargo test` in `launcher/src-tauri`)**: rules evaluation, arg building (new + old fixtures), library maven path building, offline UUID, murmur2 fingerprint, the compatibility filter (26.x mod on 1.21.11 → rejected; Fabric mod on Quilt → accepted; mod on Vanilla → rejected), the servers.dat round-trip, the mrpack round-trip, zip-slip rejection, and mod enable/disable rename.
+**Rust unit tests (`cargo test` in `launcher/src-tauri`)**: rules evaluation, arg building (new + old fixtures), library maven path building, offline UUID, the compatibility filter (26.x mod on 1.21.11 → rejected; Fabric mod on Quilt → accepted; mod on Vanilla → rejected), the servers.dat round-trip, the mrpack round-trip, zip-slip rejection, and mod enable/disable rename.
 
 **Frontend**: `npm run check` (svelte-check) with 0 errors.
 
@@ -509,7 +499,6 @@ Start with one MC version. Once v1 works, add more 1.21.x versions with **Stonec
 
 ## 10. What the user must provide
 - **Azure app client ID** + approval for Minecraft API access (for Microsoft login).
-- **CurseForge API key** (console.curseforge.com).
 - **Discord application ID** (optional, for Rich Presence).
 - Updater signing key (generated locally and kept secret).
 - Installed: Rust stable, Node 20+, JDK 21; on Windows the WebView2 runtime (built into Windows 11).

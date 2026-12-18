@@ -5,14 +5,13 @@ use std::fs;
 use std::path::PathBuf;
 
 use super::local::{self, Record};
-use super::{curseforge, is_compatible, modrinth, ContentKind, FileInfo, Source};
+use super::{is_compatible, modrinth, ContentKind, FileInfo};
 use crate::error::AppError;
 use crate::http::{self, Download};
 use crate::instance::{self, Instance, Kind};
 use crate::paths::{safe_join, Paths};
 
 pub struct Request<'a> {
-    pub source: Source,
     pub kind: ContentKind,
     pub project_id: &'a str,
     /// Only for data packs: the world they belong to.
@@ -22,15 +21,11 @@ pub struct Request<'a> {
 /// The newest compatible file, preferring releases over betas.
 async fn newest(
     client: &reqwest::Client,
-    source: Source,
     kind: ContentKind,
     instance: &Instance,
     project: &str,
 ) -> Result<Option<FileInfo>, AppError> {
-    let files = match source {
-        Source::Modrinth => modrinth::files(client, instance, project).await?,
-        Source::CurseForge => curseforge::files(client, kind, instance, project).await?,
-    };
+    let files = modrinth::files(client, instance, project).await?;
     // This check is what guarantees compatibility, whatever the server filtered.
     let mut fitting = files
         .into_iter()
@@ -89,7 +84,7 @@ pub async fn install(
         if !seen.insert(project.clone()) || (is_dependency && installed.contains(&project)) {
             continue;
         }
-        let file = newest(client, request.source, kind, instance, &project).await?;
+        let file = newest(client, kind, instance, &project).await?;
         let file = file.ok_or_else(|| {
             AppError::Invalid(format!(
                 "Project {project} has no file for Minecraft {} with this mod loader.",
@@ -106,10 +101,7 @@ pub async fn install(
     for (kind, file) in &wanted {
         let folder = target_dir(paths, instance, *kind, request.world)?;
         let url = file.url.clone().ok_or_else(|| {
-            AppError::Invalid(format!(
-                "The author of {} only allows manual downloads from the website.",
-                file.file_name
-            ))
+            AppError::Invalid(format!("{} has no download link.", file.file_name))
         })?;
         downloads.push(Download {
             url,
@@ -133,10 +125,7 @@ async fn remember(
     let mut records = local::records(paths, &instance.id)?;
     let mut added = Vec::new();
     for (kind, file) in files {
-        let (title, icon_url) = match request.source {
-            Source::Modrinth => modrinth::project(client, &file.project_id).await?,
-            Source::CurseForge => curseforge::project(client, &file.project_id).await?,
-        };
+        let (title, icon_url) = modrinth::project(client, &file.project_id).await?;
         let old: Vec<String> = records
             .iter()
             .filter(|(name, r)| r.project_id == file.project_id && **name != file.file_name)
@@ -155,7 +144,6 @@ async fn remember(
         records.insert(
             file.file_name.clone(),
             Record {
-                source: request.source,
                 project_id: file.project_id,
                 version_id: file.version_id,
                 title,
