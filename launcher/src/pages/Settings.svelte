@@ -1,6 +1,7 @@
 <script lang="ts">
   import { open } from '@tauri-apps/plugin-dialog';
   import AppearanceCard from '../components/settings/AppearanceCard.svelte';
+  import LauncherCard from '../components/settings/LauncherCard.svelte';
   import Button from '../components/ui/Button.svelte';
   import Card from '../components/ui/Card.svelte';
   import TextField from '../components/ui/TextField.svelte';
@@ -18,6 +19,8 @@
     <h1 class="text-2xl">{t('nav.settings')}</h1>
 
     <AppearanceCard settings={app.settings} />
+
+    <LauncherCard settings={app.settings} />
 
     <Card title={t('settings.memory')}>
       <div class="grid grid-cols-2 gap-3">

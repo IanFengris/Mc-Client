@@ -7,23 +7,17 @@ Not an official Minecraft product. Not approved by or associated with Mojang, Mi
 
 ## Status
 **Works:** offline accounts, instances, launching Vanilla, Fabric, Quilt and Forge, live logs,
-several games at once, start settings, Modrinth search and install, mod management, English/German.
+several games at once, start settings, Modrinth search and install, mod management, import and
+export (own zip, mrpack, CurseForge and Prism packs), screenshots, skins, server list, Discord
+status, auto-updater, Rust instances through Horizon (26.3 only), 15 colour styles, English/German.
 
-**In-game features** (Fabric and Quilt, Minecraft 1.21 to 26.4.1): Right Shift opens a menu with zoom,
-reconnect, item physics, particle settings, own name tag and view model.
+**In-game features** (Fabric and Quilt, Minecraft 1.21 to 26.4.1): Right Shift opens a menu in your
+launcher's colours with zoom, reconnect, item physics, particle settings, own name tag and view model.
 See [client-mod/README.md](client-mod/README.md).
 
-**Rust instances** (Minecraft 26.3 only) run [Horizon](https://github.com/horizon-rust/horizon),
-downloaded from its official releases. McClient has no game code of its own. Limitations:
-- Horizon only lets an owner of Minecraft start it. With a Microsoft account selected, McClient
-  starts its Nightly build directly (untested, see below). Without one, "Play" opens Horizon's own
-  launcher, where you sign in; the game is then installed and started there.
-- Java mods, Fabric/Quilt/Forge and Java shader mods do not work, and there is no version picker.
-
-**Built but untested** (needs your own keys): Microsoft login, CurseForge, the direct Horizon start.
-
-**Not built yet:** import/export and modpacks, screenshots, skins, server list, Discord status,
-auto-updater. Linux has not been tried.
+**Built but untested** (needs your own keys or account): Microsoft login, applying skins and capes,
+starting Horizon's game directly, CurseForge, the real Discord app, installing an update. Linux has
+not been tried.
 
 The roadmap is in [docs/PLAN.md](docs/PLAN.md), the code layout in
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
@@ -46,6 +40,26 @@ cd src-tauri && cargo test
 | `MS_CLIENT_ID` | Microsoft login |
 | `CURSEFORGE_API_KEY` | CurseForge search |
 | `DISCORD_APP_ID` | Discord Rich Presence |
+
+## Releases and updates
+The launcher looks for `latest.json` in the newest GitHub release and installs only packages signed
+with the updater key. The public key is in `launcher/src-tauri/tauri.conf.json`; the private key is
+in `%USERPROFILE%\.tauri\mcclient.key` and must never be committed. **Back it up**: without it,
+installed launchers can't be updated anymore.
+
+For every release, **first** raise `version` in `tauri.conf.json`, then build a signed release from
+`launcher/` (PowerShell):
+
+```powershell
+$env:TAURI_SIGNING_PRIVATE_KEY = "$env:USERPROFILE\.tauri\mcclient.key"
+# The key has no password: press Enter if the build asks for one.
+npm run tauri build -- --config src-tauri/tauri.release.conf.json
+```
+
+Attach the installer and a `latest.json` to the GitHub release
+([format](https://v2.tauri.app/plugin/updater/#static-json-file)). On Windows `latest.json` points at
+the `-setup.exe`, with the content of its `.sig` file as `signature`. On Linux only the AppImage can
+update itself.
 
 ## License
 GPL-3.0-only, see [LICENSE](LICENSE).

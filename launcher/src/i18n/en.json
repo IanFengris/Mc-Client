@@ -249,5 +249,12 @@
   "servers.players": "{online}/{max} players",
   "servers.latency": "{ms} ms",
   "servers.icon": "Icon of {name}",
-  "servers.running": "Close the game to change the list: it overwrites it while running."
+  "servers.running": "Close the game to change the list: it overwrites it while running.",
+  "settings.launcher": "Launcher",
+  "settings.discord": "Show status in Discord",
+  "settings.discordMissing": "This build has no Discord application ID, so the status is off.",
+  "settings.autoUpdate": "Check for updates on start",
+  "update.available": "Update available: version {version}",
+  "update.restart": "Restart",
+  "update.installing": "Installing…"
 }

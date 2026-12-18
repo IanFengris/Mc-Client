@@ -16,6 +16,12 @@
       "assetProtocol": { "enable": true, "scope": [] }
     }
   },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDI5NzcxNUIyMzY3RjY4RjEKUldUeGFIODJzaFYzS1hJeDZZR1duNDNMdFYzL3p6V1g5WVF1WmZKckw1YURXOXNWU3VFVjNva3IK",
+      "endpoints": ["https://github.com/IanFengris/Mc-Client/releases/latest/download/latest.json"]
+    }
+  },
   "bundle": {
     "active": true,
     "targets": "all",

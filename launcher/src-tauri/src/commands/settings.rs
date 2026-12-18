@@ -43,6 +43,12 @@ pub fn save_settings(
     Ok(())
 }
 
+/// Whether this build can show a Discord status.
+#[tauri::command]
+pub fn discord_available() -> bool {
+    crate::discord::APP_ID.is_some()
+}
+
 /// Facts about this computer that the UI shows.
 #[tauri::command]
 pub fn get_system_info(state: State<'_, AppState>) -> SystemInfo {

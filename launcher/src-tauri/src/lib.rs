@@ -5,6 +5,7 @@ mod auth;
 mod client_mod;
 mod commands;
 mod content;
+mod discord;
 mod error;
 mod horizon;
 mod http;
@@ -26,16 +27,21 @@ pub fn run() {
         .plugin(tauri_plugin_clipboard_manager::init())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .setup(|tauri_app| {
             let state = state::AppState::new()?;
             commands::settings::allow_background(tauri_app.handle(), &state);
             tauri_app.manage(state);
+            discord::start(tauri_app.handle().clone());
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
             commands::settings::get_settings,
             commands::settings::save_settings,
             commands::settings::get_system_info,
+            commands::settings::discord_available,
+            commands::updater::update_check,
+            commands::updater::update_install,
             commands::accounts::accounts_list,
             commands::accounts::account_add_offline,
             commands::accounts::account_select,

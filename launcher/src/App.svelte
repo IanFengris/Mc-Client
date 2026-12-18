@@ -4,6 +4,7 @@
   import Button from './components/ui/Button.svelte';
   import Card from './components/ui/Card.svelte';
   import Toasts from './components/ui/Toasts.svelte';
+  import UpdateBanner from './components/UpdateBanner.svelte';
   import { watchGames } from './lib/games.svelte';
   import { t } from './lib/i18n.svelte';
   import { app, loadApp, showError } from './lib/stores.svelte';
@@ -42,6 +43,7 @@
         </Card>
       </div>
     {/if}
+    <UpdateBanner />
     {#if app.page === 'home'}
       <Home />
     {:else if app.page === 'instances'}

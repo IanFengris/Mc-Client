@@ -249,5 +249,12 @@
   "servers.players": "{online}/{max} Spieler",
   "servers.latency": "{ms} ms",
   "servers.icon": "Symbol von {name}",
-  "servers.running": "Schließe das Spiel, um die Liste zu ändern: Es überschreibt sie, während es läuft."
+  "servers.running": "Schließe das Spiel, um die Liste zu ändern: Es überschreibt sie, während es läuft.",
+  "settings.launcher": "Launcher",
+  "settings.discord": "Status in Discord anzeigen",
+  "settings.discordMissing": "Diesem Build fehlt die Discord-Anwendungs-ID, daher ist der Status aus.",
+  "settings.autoUpdate": "Beim Start nach Updates suchen",
+  "update.available": "Update verfügbar: Version {version}",
+  "update.restart": "Neu starten",
+  "update.installing": "Wird installiert…"
 }

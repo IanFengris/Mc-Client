@@ -42,6 +42,10 @@ pub struct Settings {
     pub default_min_mem_mb: u32,
     pub default_max_mem_mb: u32,
     pub selected_instance: Option<String>,
+    /// Show the launcher and the running game in Discord.
+    pub discord_rpc: bool,
+    /// Look for a new release when the launcher starts.
+    pub auto_update: bool,
 }
 
 impl Default for Settings {
@@ -56,6 +60,8 @@ impl Default for Settings {
             default_min_mem_mb: 512,
             default_max_mem_mb: 4096,
             selected_instance: None,
+            discord_rpc: true,
+            auto_update: true,
         }
     }
 }
@@ -158,6 +164,7 @@ mod tests {
         let old = load_text(r##"{"language":"de","theme":"dark","accent":"#7c5cff"}"##);
         assert_eq!(old.theme, Theme::Dark);
         assert_eq!((old.style.as_str(), old.accent), ("night", None));
+        assert!(old.discord_rpc && old.auto_update);
 
         let chosen = load_text(r##"{"style":"onyx","accent":"#ff0000"}"##);
         assert_eq!(chosen.style, "onyx");
