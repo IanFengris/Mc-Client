@@ -11,7 +11,7 @@
     ...rest
   }: Omit<HTMLSelectAttributes, 'value' | 'onchange'> & {
     value?: string;
-    options: { value: string; label: string; disabled?: boolean }[];
+    options: { value: string; label: string }[];
     label?: string;
     onchange?: (value: string) => void;
   } = $props();
@@ -20,7 +20,7 @@
 {#snippet control()}
   <select {...rest} bind:value onchange={() => onchange?.(value)}>
     {#each options as option (option.value)}
-      <option value={option.value} disabled={option.disabled}>{option.label}</option>
+      <option value={option.value}>{option.label}</option>
     {/each}
   </select>
 {/snippet}

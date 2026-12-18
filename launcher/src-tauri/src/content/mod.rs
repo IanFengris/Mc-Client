@@ -53,8 +53,8 @@ pub struct FileInfo {
     pub project_id: String,
     pub version_id: String,
     pub file_name: String,
-    /// `None` if the author blocks downloads by third-party launchers.
-    pub url: Option<String>,
+    /// Direct download link.
+    pub url: String,
     pub sha1: Option<String>,
     pub size: u64,
     pub release: bool,
@@ -116,7 +116,7 @@ mod tests {
             project_id: "p".into(),
             version_id: "v".into(),
             file_name: "f.jar".into(),
-            url: None,
+            url: String::new(),
             sha1: None,
             size: 0,
             release: true,

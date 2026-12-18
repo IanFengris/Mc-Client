@@ -100,9 +100,7 @@ pub async fn install(
     let mut downloads = Vec::new();
     for (kind, file) in &wanted {
         let folder = target_dir(paths, instance, *kind, request.world)?;
-        let url = file.url.clone().ok_or_else(|| {
-            AppError::Invalid(format!("{} has no download link.", file.file_name))
-        })?;
+        let url = file.url.clone();
         downloads.push(Download {
             url,
             path: safe_join(&folder, &file.file_name)?,

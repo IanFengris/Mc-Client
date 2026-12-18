@@ -156,7 +156,7 @@ impl Version {
             project_id: self.project_id,
             version_id: self.id,
             file_name: file.filename,
-            url: Some(file.url),
+            url: file.url,
             sha1: Some(file.hashes.sha1),
             size: file.size,
             release: self.version_type == "release",
