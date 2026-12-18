@@ -1,7 +1,7 @@
 package io.github.ianfengris.mcclient.mixin.reconnect;
 
 import io.github.ianfengris.mcclient.feature.reconnect.Reconnect;
-import net.minecraft.client.gui.components.Button;
+import io.github.ianfengris.mcclient.gui.widget.StyledButton;
 import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.screens.DisconnectedScreen;
 import net.minecraft.client.gui.screens.Screen;
@@ -33,7 +33,7 @@ public abstract class DisconnectedScreenMixin extends Screen {
     @Inject(method = "init", at = @At("TAIL"))
     private void mcclient$addReconnect(CallbackInfo info) {
         if (!Reconnect.MODULE.enabled) return;
-        for (Button button : Reconnect.buttons(this, parent)) {
+        for (StyledButton button : Reconnect.buttons(this, parent)) {
             addRenderableWidget(layout.addChild(button));
         }
         layout.arrangeElements();

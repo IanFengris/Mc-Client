@@ -1,12 +1,13 @@
 package io.github.ianfengris.mcclient.feature.reconnect;
 
 import io.github.ianfengris.mcclient.Platform;
+import io.github.ianfengris.mcclient.gui.theme.Theme;
+import io.github.ianfengris.mcclient.gui.widget.StyledButton;
 import io.github.ianfengris.mcclient.module.Module;
 import io.github.ianfengris.mcclient.setting.BoolSetting;
 import io.github.ianfengris.mcclient.setting.NumberSetting;
 import java.util.List;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.ConnectScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.ServerData;
@@ -32,8 +33,8 @@ public final class Reconnect {
     /** The disconnected screen that is counting down, or null. */
     private static Screen countingScreen;
     private static Screen serverList;
-    private static Button reconnectButton;
-    private static Button cancelButton;
+    private static StyledButton reconnectButton;
+    private static StyledButton cancelButton;
     private static int ticksLeft;
 
     private Reconnect() {
@@ -45,20 +46,20 @@ public final class Reconnect {
     }
 
     /** The buttons for a new disconnected screen; none when there is no server to go back to. */
-    public static List<Button> buttons(Screen screen, Screen parent) {
+    public static List<StyledButton> buttons(Screen screen, Screen parent) {
         if (server == null) {
             return List.of();
         }
-        Button reconnect = Button.builder(label(), button -> connect(parent)).width(BUTTON_WIDTH).build();
+        Theme.reload();
+        StyledButton reconnect = new StyledButton(0, 0, BUTTON_WIDTH, label(), true, () -> connect(parent));
         if (!AUTO.value) {
             return List.of(reconnect);
         }
         countingScreen = screen;
         serverList = parent;
         reconnectButton = reconnect;
-        cancelButton = Button.builder(Component.translatable("mcclient.reconnect.cancel"), button -> stopCounting())
-                .width(BUTTON_WIDTH)
-                .build();
+        cancelButton = new StyledButton(0, 0, BUTTON_WIDTH, Component.translatable("mcclient.reconnect.cancel"), false,
+                Reconnect::stopCounting);
         ticksLeft = (int) DELAY.value * TICKS_PER_SECOND;
         reconnect.setMessage(countdownLabel());
         return List.of(reconnect, cancelButton);

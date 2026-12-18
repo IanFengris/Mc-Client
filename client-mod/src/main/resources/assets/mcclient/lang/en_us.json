@@ -1,6 +1,13 @@
 {
   "mcclient.menu.title": "McClient",
   "mcclient.menu.key": "Menu key",
+  "mcclient.module.itemphysics.description": "Dropped items lie flat",
+  "mcclient.module.particles.description": "Fewer or no particles",
+  "mcclient.module.ownnametag.description": "See your own name",
+  "mcclient.module.viewmodel.description": "Move and resize your hands",
+  "mcclient.module.zoom.description": "Zoom while a key is held",
+  "mcclient.module.reconnect.description": "Rejoin after a disconnect",
+  "mcclient.menu.settings": "Settings: %s",
   "mcclient.itemphysics": "Item physics",
   "mcclient.itemphysics.speed": "Spin speed",
   "mcclient.particles": "Particles",

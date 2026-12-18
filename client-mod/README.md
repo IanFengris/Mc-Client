@@ -20,9 +20,9 @@ Run `buildAll` before `tauri build`; the jars are not in git.
 | Path (under `src/main/java/.../mcclient/`) | Contents |
 |---|---|
 | `ClientMod.java` | Entry point |
-| `Platform.java` | Calls that differ between versions, for the menu itself |
+| `Platform.java` | Calls that differ between versions, outside of drawing |
 | `module/`, `setting/` | What a module is, and its settings |
-| `gui/` | Right-Shift menu and settings screen |
+| `gui/` | Right-Shift menu, settings screen, theme and widgets, see its README |
 | `config/` | `config/mcclient.json` |
 | `feature/<name>/` | One folder per feature |
 | `mixin/<name>/` | The mixins of that feature |
@@ -36,7 +36,7 @@ Run `buildAll` before `tauri build`; the jars are not in git.
    Code outside `mixin/` must never be in that package: the game refuses to load it.
 4. Every mixin starts with `if (!<Name>.MODULE.enabled) return;`. No allocations per frame, no file or network
    work on the render thread.
-5. Add texts to `lang/en_us.json` and `de_de.json`: `mcclient.<id>` and `mcclient.<id>.<setting>`.
+5. Add texts to `lang/en_us.json` and `de_de.json`: `mcclient.<id>`, `mcclient.module.<id>.description` and `mcclient.<id>.<setting>`.
 6. Key defaults come from `InputConstants.KEY_*`; check keys with `Platform.isKeyDown`.
 
 ## Version differences
