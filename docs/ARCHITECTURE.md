@@ -22,6 +22,7 @@ Svelte UI (launcher/src)  <-- invoke() / events -->  Rust backend (launcher/src-
 | `meta/` | Minecraft and loader version lists |
 | `launch/` | Downloads everything and starts the game, see its README |
 | `content/` | Search, install and manage mods and packs, see its README |
+| `servers/` | The server list (`servers.dat`) and server pings, see its README |
 | `commands/` | Thin functions the UI can call |
 
 ## Frontend (`launcher/src`)
@@ -34,6 +35,7 @@ translation, `i18n/` the language files.
   Use them in every new page; see its README.
 - `components/settings/`: the parts of the Settings page.
 - `components/instances/`: the instance card with its right-click menu.
+- `components/servers/`: the server rows and the add/edit dialog of `pages/Servers.svelte`.
 
 **Add a palette:** add an entry with the same keys to `styles/palettes.json` and `palette.<name>`
 to every file in `i18n/`.

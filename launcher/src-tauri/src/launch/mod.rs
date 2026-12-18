@@ -40,6 +40,8 @@ pub struct Job<'a> {
     pub instance: &'a Instance,
     /// Folder with the in-game client mod jars.
     pub client_mod_dir: Option<&'a Path>,
+    /// Server to connect to right after the start.
+    pub join_server: Option<&'a str>,
     /// Receives what is being done, and how far it is.
     pub progress: &'a (dyn Fn(&str, usize, usize) + Send + Sync),
 }
@@ -262,6 +264,9 @@ impl Job<'_> {
             .iter()
             .map(|argument| args::substitute(argument, &values))
             .collect();
+        if let Some(address) = self.join_server {
+            command.extend(args::join_server(&version, address)?);
+        }
         // Right after Java itself, so it also reaches a custom start command.
         if let Some(argument) = self.client_mod_argument() {
             command.insert(1.min(command.len()), argument);

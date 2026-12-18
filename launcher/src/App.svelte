@@ -14,6 +14,7 @@
   import Instances from './pages/Instances.svelte';
   import Logs from './pages/Logs.svelte';
   import Placeholder from './pages/Placeholder.svelte';
+  import Servers from './pages/Servers.svelte';
   import Settings from './pages/Settings.svelte';
   import Skins from './pages/Skins.svelte';
 
@@ -48,6 +49,8 @@
       <Browse />
     {:else if app.page === 'content'}
       <Content />
+    {:else if app.page === 'servers'}
+      <Servers />
     {:else if app.page === 'skins'}
       <Skins />
     {:else if app.page === 'logs'}

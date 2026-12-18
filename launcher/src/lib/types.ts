@@ -182,3 +182,21 @@ export interface Cape {
   image: string;
   active: boolean;
 }
+
+export interface Server {
+  /** Position in servers.dat, which also counts hidden entries. */
+  index: number;
+  name: string;
+  address: string;
+  /** Base64 PNG. */
+  icon: string | null;
+}
+
+export interface ServerStatus {
+  motd: string;
+  online: number;
+  max: number;
+  latency_ms: number;
+  /** `data:` URL. */
+  icon: string | null;
+}

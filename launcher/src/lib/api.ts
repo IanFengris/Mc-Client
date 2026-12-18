@@ -20,6 +20,8 @@ import type {
   Loader,
   LoaderVersion,
   Options,
+  Server,
+  ServerStatus,
   Settings,
   SystemInfo,
 } from './types';
@@ -50,8 +52,8 @@ export const duplicateInstance = (id: string, name: string) =>
 export const deleteInstance = (id: string) => invoke<void>('instance_delete', { id });
 export const openInstanceFolder = (id: string) => invoke<void>('instance_open_folder', { id });
 
-export const launchInstance = (id: string) =>
-  invoke<{ shared_account: boolean }>('instance_launch', { id });
+export const launchInstance = (id: string, joinServer?: string) =>
+  invoke<{ shared_account: boolean }>('instance_launch', { id, joinServer });
 export const stopInstance = (id: string) => invoke<void>('instance_stop', { id });
 export const previewCommand = (id: string) => invoke<string[]>('launch_command_preview', { id });
 export const clientModAvailable = (mcVersion: string) =>
@@ -117,3 +119,20 @@ export const resetSkin = (accountId: string) => invoke<void>('skin_reset', { acc
 export const listCapes = (accountId: string) => invoke<Cape[]>('capes_list', { accountId });
 export const selectCape = (accountId: string, capeId: string | null) =>
   invoke<void>('cape_select', { accountId, capeId });
+
+export const listServers = (id: string) => invoke<Server[]>('servers_list', { id });
+export const addServer = (id: string, name: string, address: string) =>
+  invoke<void>('server_add', { id, name, address });
+export const editServer = (id: string, server: Server, name: string, address: string) =>
+  invoke<void>('server_edit', {
+    id,
+    index: server.index,
+    expected: server.address,
+    name,
+    address,
+  });
+export const deleteServer = (id: string, server: Server) =>
+  invoke<void>('server_delete', { id, index: server.index, expected: server.address });
+export const moveServer = (id: string, server: Server, up: boolean) =>
+  invoke<void>('server_move', { id, index: server.index, expected: server.address, up });
+export const pingServer = (address: string) => invoke<ServerStatus>('server_ping', { address });
