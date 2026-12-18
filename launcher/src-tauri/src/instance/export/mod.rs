@@ -16,12 +16,15 @@ use super::Instance;
 use crate::error::AppError;
 
 /// Left out unless the user ticks them. Worlds are personal and often large.
-const OFF_BY_DEFAULT: [&str; 5] = [
+/// `.fabric` and `.mixin.out` are caches the loader builds again.
+const OFF_BY_DEFAULT: [&str; 7] = [
     "logs",
     "crash-reports",
     "natives",
     "saves",
     ".launcher/cache",
+    ".fabric",
+    ".mixin.out",
 ];
 
 #[derive(Debug, Clone, Copy, Deserialize)]

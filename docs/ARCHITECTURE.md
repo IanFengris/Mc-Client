@@ -18,7 +18,7 @@ Svelte UI (launcher/src)  <-- invoke() / events -->  Rust backend (launcher/src-
 | `state.rs` | Data shared between commands |
 | `http.rs` | The shared HTTP client |
 | `auth/` | Offline and Microsoft accounts, see its README |
-| `instance/` | Instances and their folders |
+| `instance/` | Instances and their folders; `export/` and `import/` (modpacks), see their READMEs |
 | `meta/` | Minecraft and loader version lists |
 | `launch/` | Downloads everything and starts the game, see its README |
 | `content/` | Search, install and manage mods and packs, see its README |
@@ -33,7 +33,7 @@ translation, `i18n/` the language files.
 - `components/ui/`: shared building blocks (Button, Modal, Select, ContextMenu, Icon, toast…).
   Use them in every new page; see its README.
 - `components/settings/`: the parts of the Settings page.
-- `components/instances/`: the instance card with its right-click menu.
+- `components/instances/`: the instance card with its right-click menu, import and export.
 
 **Add a palette:** add an entry with the same keys to `styles/palettes.json` and `palette.<name>`
 to every file in `i18n/`.
