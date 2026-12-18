@@ -11,7 +11,7 @@ use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
 
-pub use self::archive::Archive;
+pub use self::archive::{target, Archive};
 use self::download::PackFile;
 use super::options::Options;
 use super::{Instance, Kind, Loader, LoaderKind, Setup, MAX_NAME_LENGTH};
@@ -50,6 +50,8 @@ pub struct Plan {
     pub loader: Option<(LoaderKind, String)>,
     pub options: Options,
     pub downloads: Vec<Remote>,
+    /// Modpack rule: redirects must stay on the allowed hosts too.
+    pub restrict_hosts: bool,
     /// CurseForge file IDs still to be looked up.
     pub curseforge: Vec<u64>,
     pub manual: Vec<ManualFile>,
@@ -226,7 +228,7 @@ fn pack_files(game: &Path, downloads: Vec<Remote>) -> Result<Vec<PackFile>, AppE
     }
     let files = downloads.into_iter().map(|remote| {
         Ok(PackFile {
-            path: archive::target(game, &remote.path)?,
+            path: target(game, &remote.path)?,
             url: remote.url,
             sha1: remote.sha1,
             size: remote.size,
@@ -249,12 +251,16 @@ fn unpack(mut archive: Archive, folders: &[String], game: &Path) -> Result<(), A
 async fn fill(
     archive: Archive,
     downloads: Vec<Remote>,
+    restrict_hosts: bool,
     folders: Vec<String>,
     game: PathBuf,
     progress: &impl Fn(&str, usize, usize),
 ) -> Result<(), AppError> {
     let files = pack_files(&game, downloads)?;
-    download::all(files, |done, total| progress("downloading", done, total)).await?;
+    download::all(files, restrict_hosts, |done, total| {
+        progress("downloading", done, total)
+    })
+    .await?;
     progress("extracting", 0, 0);
     tauri::async_runtime::spawn_blocking(move || unpack(archive, &folders, &game))
         .await
@@ -280,9 +286,15 @@ pub async fn import(
     let game = folder.join("minecraft");
     fs::create_dir_all(&game)?;
     // `instance.json` is written last, so a half-imported instance never shows up.
-    let result = fill(archive, plan.downloads, plan.folders, game, &progress)
-        .await
-        .and_then(|()| super::save(paths, &instance));
+    let filled = fill(
+        archive,
+        plan.downloads,
+        plan.restrict_hosts,
+        plan.folders,
+        game,
+        &progress,
+    );
+    let result = filled.await.and_then(|()| super::save(paths, &instance));
     if let Err(error) = result {
         // Best effort: the folder is new and only holds what this import wrote.
         let _ = fs::remove_dir_all(&folder);

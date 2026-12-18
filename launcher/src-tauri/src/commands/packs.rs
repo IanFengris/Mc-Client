@@ -54,25 +54,45 @@ pub async fn instance_export(
     let paths = state.paths().clone();
     let instance = instance::get(&paths, &id)?;
     let folder = instance::dir(&paths, &id)?;
+    if matches!(format, Format::Mrpack) && instance.kind == Kind::Rust {
+        return Err(AppError::Invalid(
+            "Rust instances can only be exported as .zip.".into(),
+        ));
+    }
     // The archive would otherwise try to contain itself.
     if target.starts_with(&folder) {
         return Err(AppError::Invalid(
             "Save the export outside of the instance folder.".into(),
         ));
     }
-    let files = export::selected_files(&folder.join("minecraft"), &excluded)?;
+    let game = folder.join("minecraft");
+    // Walking, hashing and zipping can take minutes, so they leave the async threads.
+    let (files, hashes) = blocking(move || {
+        let files = export::selected_files(&game, &excluded)?;
+        let hashes = match format {
+            Format::Zip => Default::default(),
+            Format::Mrpack => export::hashes(&files)?,
+        };
+        Ok((files, hashes))
+    })
+    .await?;
     match format {
-        Format::Zip => export::write_zip(&instance, &files, &target),
+        Format::Zip => blocking(move || export::write_zip(&instance, &files, &target)).await,
         Format::Mrpack => {
-            if instance.kind == Kind::Rust {
-                return Err(AppError::Invalid(
-                    "Rust instances can only be exported as .zip.".into(),
-                ));
-            }
-            let hashes = export::hashes(&files)?;
             let wanted: Vec<String> = hashes.values().cloned().collect();
             let hosted = modrinth::hosted_files(&state.http, &wanted).await?;
-            export::write_mrpack(&instance, &version_id, files, &hashes, &hosted, &target)
+            blocking(move || {
+                export::write_mrpack(&instance, &version_id, files, &hashes, &hosted, &target)
+            })
+            .await
         }
     }
+}
+
+async fn blocking<T: Send + 'static>(
+    work: impl FnOnce() -> Result<T, AppError> + Send + 'static,
+) -> Result<T, AppError> {
+    tauri::async_runtime::spawn_blocking(work)
+        .await
+        .map_err(|error| AppError::Invalid(format!("The export stopped: {error}. Try again.")))?
 }

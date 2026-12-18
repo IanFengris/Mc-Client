@@ -9,12 +9,14 @@ use std::time::Duration;
 use futures::{FutureExt, StreamExt};
 use sha1::{Digest, Sha1};
 
+use super::mrpack;
 use crate::error::AppError;
 use crate::http;
 
 pub const MAX_FILE_BYTES: u64 = 1024 * 1024 * 1024;
 const PARALLEL: usize = 8;
 const ATTEMPTS: u32 = 3;
+const MAX_REDIRECTS: usize = 10;
 
 pub struct PackFile {
     pub url: String,
@@ -70,9 +72,27 @@ async fn fetch_with_retries(client: &reqwest::Client, file: &PackFile) -> Result
     }
 }
 
+fn client(restrict_hosts: bool) -> Result<reqwest::Client, AppError> {
+    if !restrict_hosts {
+        return http::https_only_client();
+    }
+    let policy = reqwest::redirect::Policy::custom(|attempt| {
+        if attempt.previous().len() < MAX_REDIRECTS && mrpack::redirect_allowed(attempt.url()) {
+            attempt.follow()
+        } else {
+            attempt.error("redirected to a site that modpacks may not use")
+        }
+    });
+    Ok(http::builder().https_only(true).redirect(policy).build()?)
+}
+
 /// Downloads all files, several at a time. `progress` receives (done, total).
-pub async fn all(files: Vec<PackFile>, progress: impl Fn(usize, usize)) -> Result<(), AppError> {
-    let client = http::https_only_client()?;
+pub async fn all(
+    files: Vec<PackFile>,
+    restrict_hosts: bool,
+    progress: impl Fn(usize, usize),
+) -> Result<(), AppError> {
+    let client = client(restrict_hosts)?;
     let total = files.len();
     let jobs: Vec<_> = files
         .into_iter()

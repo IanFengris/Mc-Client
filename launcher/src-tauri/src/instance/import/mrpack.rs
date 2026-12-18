@@ -59,6 +59,14 @@ pub fn allowed(url: &str) -> bool {
     })
 }
 
+/// Redirects may also end on GitHub's file hosts.
+pub fn redirect_allowed(url: &reqwest::Url) -> bool {
+    let github_files = url
+        .host_str()
+        .is_some_and(|host| host.ends_with(".githubusercontent.com"));
+    allowed(url.as_str()) || (url.scheme() == "https" && github_files)
+}
+
 fn remote(file: File) -> Result<Remote, AppError> {
     let url = file.downloads.into_iter().find(|url| allowed(url));
     let url = url.ok_or_else(|| {
@@ -102,6 +110,7 @@ pub fn plan(archive: &mut Archive) -> Result<Plan, AppError> {
         mc_version,
         loader,
         downloads: downloads.collect::<Result<_, _>>()?,
+        restrict_hosts: true,
         folders: vec!["overrides/".into(), "client-overrides/".into()],
         ..Plan::default()
     })
@@ -118,5 +127,10 @@ mod tests {
         assert!(!allowed("https://cdn.modrinth.com.evil.org/a.jar"));
         assert!(!allowed("https://cdn.modrinth.com@evil.org/a.jar"));
         assert!(!allowed("file:///etc/passwd"));
+        let redirect = |url: &str| redirect_allowed(&reqwest::Url::parse(url).unwrap());
+        assert!(redirect("https://objects.githubusercontent.com/a.jar"));
+        assert!(!redirect("https://evilgithubusercontent.com/a.jar"));
+        assert!(!redirect("http://objects.githubusercontent.com/a.jar"));
+        assert!(!redirect("https://evil.org/a.jar"));
     }
 }

@@ -207,5 +207,6 @@
   "export.version": "Pack-Version",
   "export.include": "Mitnehmen",
   "export.button": "Exportieren…",
-  "export.done": "{name} exportiert."
+  "export.done": "{name} exportiert.",
+  "export.privacy": "Konfigurationsdateien mancher Mods können private Daten enthalten. Prüfe sie vor dem Teilen."
 }

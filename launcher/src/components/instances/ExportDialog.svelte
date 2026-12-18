@@ -22,6 +22,10 @@
   let version = $state('1.0.0');
   let entries = $state<ExportEntry[]>([]);
   let busy = $state(false);
+  /** Until the folders are listed, nothing is left out, so exporting waits for it. */
+  let loaded = $state(false);
+  /** Counts openings, so a late answer for an earlier one is dropped. */
+  let opening = 0;
   let error = $state('');
   const excluded = new SvelteSet<string>();
 
@@ -45,12 +49,17 @@
     entries = [];
     error = '';
     excluded.clear();
+    loaded = false;
     open = true;
+    const current = ++opening;
     try {
-      entries = await api.exportEntries(target.id);
+      const found = await api.exportEntries(target.id);
+      if (current !== opening) return;
+      entries = found;
       exclude(entries);
+      loaded = true;
     } catch (failure) {
-      error = (failure as AppError).message;
+      if (current === opening) error = (failure as AppError).message;
     }
   }
 
@@ -93,12 +102,17 @@
         <ExportTree {entries} {excluded} />
       </div>
     </fieldset>
-    {#if busy}<Spinner />{/if}
+    <p class="text-xs text-(--muted)">{t('export.privacy')}</p>
+    {#if busy || (!loaded && !error)}<Spinner />{/if}
     {#if error}<p class="text-(--danger)" role="alert">{error}</p>{/if}
   </div>
   {#snippet actions()}
     <Button onclick={() => (open = false)}>{t('dialog.abort')}</Button>
-    <Button variant="primary" disabled={busy || (format === 'mrpack' && !version)} onclick={run}>
+    <Button
+      variant="primary"
+      disabled={busy || !loaded || (format === 'mrpack' && !version)}
+      onclick={run}
+    >
       {t('export.button')}
     </Button>
   {/snippet}

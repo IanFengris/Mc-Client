@@ -137,3 +137,17 @@ fn a_prism_export_is_read() {
     assert_eq!(plan.loader, Some((LoaderKind::Forge, "47.2.0".into())));
     assert_eq!(plan.folders[0], "Pack/.minecraft/");
 }
+
+#[test]
+fn an_export_refuses_names_that_import_would_reject() {
+    let paths = temp_paths("bad-name");
+    let game = paths.root().join("game");
+    fs::create_dir_all(&game).unwrap();
+    fs::write(game.join("nul .txt"), "x").ok();
+    fs::write(game.join("fine.txt"), "x").unwrap();
+    // Windows may refuse to create the device-like name; then there is nothing to check.
+    if fs::read_dir(&game).unwrap().count() == 2 {
+        assert!(export::selected_files(&game, &[]).is_err());
+    }
+    assert!(export::selected_files(&game, &["nul .txt".into()]).is_ok());
+}

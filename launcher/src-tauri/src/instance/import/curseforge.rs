@@ -63,12 +63,16 @@ pub fn plan(archive: &mut Archive) -> Result<Plan, AppError> {
         (name.to_string(), version.to_string())
     }))?;
     let overrides = manifest.overrides.unwrap_or_else(|| "overrides".into());
+    // A repeated ID is answered once, which would look like a missing file.
+    let mut file_ids: Vec<u64> = manifest.files.iter().map(|f| f.file_id).collect();
+    file_ids.sort_unstable();
+    file_ids.dedup();
     Ok(Plan {
         name: manifest.name,
         mc_version: manifest.minecraft.version,
         loader,
         folders: vec![format!("{}/", overrides.trim_end_matches('/'))],
-        curseforge: manifest.files.iter().map(|f| f.file_id).collect(),
+        curseforge: file_ids,
         ..Plan::default()
     })
 }

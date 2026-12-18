@@ -11,7 +11,7 @@ use zip::write::SimpleFileOptions;
 use zip::ZipWriter;
 
 pub use self::mrpack::{hashes, write_mrpack};
-use super::import::safe_options;
+use super::import::{safe_options, target as checked_path};
 use super::Instance;
 use crate::error::AppError;
 
@@ -112,6 +112,13 @@ pub fn selected_files(
     let mut files = Vec::new();
     if game.is_dir() {
         walk(game, "", excluded, &mut files)?;
+    }
+    // Import refuses such names, so the export would be useless.
+    let refused = |name: &String| checked_path(Path::new(""), name).is_err();
+    if let Some((name, _)) = files.iter().find(|(name, _)| refused(name)) {
+        return Err(AppError::Invalid(format!(
+            "{name} has a name that can't be imported again. Rename it or leave its folder out."
+        )));
     }
     files.sort();
     Ok(files)

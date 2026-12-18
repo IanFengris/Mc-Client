@@ -15,16 +15,19 @@ const MAX_TEXT_BYTES: u64 = 8 * 1024 * 1024;
 /// File type bits of a Unix mode that mark a symbolic link.
 const MODE_TYPE: u32 = 0o170_000;
 const MODE_LINK: u32 = 0o120_000;
-const RESERVED_NAMES: [&str; 22] = [
+const RESERVED_NAMES: [&str; 30] = [
     "con", "prn", "aux", "nul", "com1", "com2", "com3", "com4", "com5", "com6", "com7", "com8",
-    "com9", "lpt1", "lpt2", "lpt3", "lpt4", "lpt5", "lpt6", "lpt7", "lpt8", "lpt9",
+    "com9", "lpt1", "lpt2", "lpt3", "lpt4", "lpt5", "lpt6", "lpt7", "lpt8", "lpt9", "conin$",
+    "conout$", "com¹", "com²", "com³", "lpt¹", "lpt²", "lpt³",
 ];
 
 /// Joins an untrusted `/`-separated path below `base`. Stricter than `safe_join`, because Windows
 /// reads `:`, trailing dots and device names in surprising ways.
 pub fn target(base: &Path, relative: &str) -> Result<PathBuf, AppError> {
     let safe_part = |part: &str| {
-        let stem = part.split('.').next().unwrap_or(part).to_ascii_lowercase();
+        // Windows also reads `nul .txt` as the device.
+        let stem = part.split('.').next().unwrap_or(part).trim_end();
+        let stem = stem.to_ascii_lowercase();
         !part.is_empty()
             && !part.ends_with(['.', ' '])
             && !part.contains(|c: char| c == ':' || c == '\\' || c.is_control())
@@ -42,6 +45,8 @@ pub struct Archive {
     zip: zip::ZipArchive<File>,
     /// Names of all files (not folders).
     pub files: Vec<String>,
+    /// Bytes this import may still unpack.
+    budget: u64,
 }
 
 impl Archive {
@@ -75,7 +80,11 @@ impl Archive {
         if declared > MAX_UNPACKED_BYTES {
             return Err(too_large());
         }
-        Ok(Self { zip, files })
+        Ok(Self {
+            zip,
+            files,
+            budget: MAX_UNPACKED_BYTES,
+        })
     }
 
     pub fn read_text(&mut self, name: &str) -> Result<String, AppError> {
@@ -94,7 +103,6 @@ impl Archive {
     /// Unpacks every file below `prefix` into `into`. The limit counts the bytes really written,
     /// not the sizes the archive claims.
     pub fn extract(&mut self, prefix: &str, into: &Path) -> Result<(), AppError> {
-        let mut budget = MAX_UNPACKED_BYTES;
         for name in &self.files {
             let Some(relative) = name.strip_prefix(prefix) else {
                 continue;
@@ -103,9 +111,9 @@ impl Archive {
             if let Some(parent) = path.parent() {
                 fs::create_dir_all(parent)?;
             }
-            let mut entry = self.zip.by_name(name)?.take(budget + 1);
+            let mut entry = self.zip.by_name(name)?.take(self.budget + 1);
             let written = io::copy(&mut entry, &mut File::create(&path)?)?;
-            budget = budget.checked_sub(written).ok_or_else(too_large)?;
+            self.budget = self.budget.checked_sub(written).ok_or_else(too_large)?;
         }
         Ok(())
     }
@@ -143,12 +151,33 @@ mod tests {
             "overrides/a:stream",
             "overrides/.. /evil",
             "overrides/nul.txt",
+            "overrides/nul .txt",
+            "overrides/CONIN$",
+            "overrides/conout$.log",
+            "overrides/COM¹",
+            "overrides/lpt³.txt",
         ];
         for (index, entry) in bad.iter().enumerate() {
             let path = archive(&format!("slip-{index}"), entry);
             assert!(Archive::open(&path).is_err(), "{entry} was accepted");
         }
         assert!(Archive::open(&archive("fine", "overrides/config/a.txt")).is_ok());
+    }
+
+    #[test]
+    fn the_size_limit_covers_all_folders_together() {
+        let path = std::env::temp_dir().join(format!("mcclient-budget-{}", std::process::id()));
+        let mut zip = zip::ZipWriter::new(File::create(&path).unwrap());
+        for name in ["a/file", "b/file"] {
+            zip.start_file(name, SimpleFileOptions::default()).unwrap();
+            zip.write_all(b"xx").unwrap();
+        }
+        zip.finish().unwrap();
+        let mut archive = Archive::open(&path).unwrap();
+        archive.budget = 3;
+        let into = path.with_extension("out");
+        assert!(archive.extract("a/", &into).is_ok());
+        assert!(archive.extract("b/", &into).is_err());
     }
 
     #[test]
