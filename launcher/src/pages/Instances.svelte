@@ -6,6 +6,7 @@
   import * as api from '../lib/api';
   import { isActive, openLogs } from '../lib/games.svelte';
   import { t } from '../lib/i18n.svelte';
+  import { openScreenshots } from '../lib/screenshots.svelte';
   import { app, loadInstances, showError } from '../lib/stores.svelte';
   import { describe, type Instance } from '../lib/types';
 
@@ -68,6 +69,9 @@
             </button>
             <button class="button" onclick={() => options.show(instance)}>
               {t('options.short')}
+            </button>
+            <button class="button" onclick={() => openScreenshots(instance.id)}>
+              {t('nav.screenshots')}
             </button>
           {/if}
           <button class="button" onclick={() => dialog.show(instance)}>

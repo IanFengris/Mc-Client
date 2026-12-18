@@ -12,6 +12,7 @@
   import Instances from './pages/Instances.svelte';
   import Logs from './pages/Logs.svelte';
   import Placeholder from './pages/Placeholder.svelte';
+  import Screenshots from './pages/Screenshots.svelte';
   import Settings from './pages/Settings.svelte';
 
   onMount(() => {
@@ -43,6 +44,8 @@
       <Browse />
     {:else if app.page === 'content'}
       <Content />
+    {:else if app.page === 'screenshots'}
+      <Screenshots />
     {:else if app.page === 'logs'}
       <Logs />
     {:else if app.page === 'settings'}

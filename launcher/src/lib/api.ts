@@ -15,6 +15,7 @@ import type {
   Loader,
   LoaderVersion,
   Options,
+  Screenshot,
   Settings,
   SystemInfo,
 } from './types';
@@ -96,3 +97,11 @@ export const contentUpdates = (instanceId: string, kind: ContentKind) =>
   invoke<ContentUpdate[]>('content_updates', { instanceId, kind });
 export const instanceWorlds = (instanceId: string) =>
   invoke<string[]>('instance_worlds', { instanceId });
+
+export const listScreenshots = (instanceId: string | null) =>
+  invoke<Screenshot[]>('screenshots_list', { instanceId });
+/** The four actions on one screenshot. */
+export const screenshotAction = (
+  action: 'open' | 'reveal' | 'copy' | 'delete',
+  { instance_id, file_name }: Screenshot,
+) => invoke<void>(`screenshot_${action}`, { instanceId: instance_id, fileName: file_name });

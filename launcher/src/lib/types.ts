@@ -151,3 +151,13 @@ export interface ContentUpdate {
   source: ContentSource;
   project_id: string;
 }
+
+export type Screenshot = {
+  path: string;
+  file_name: string;
+  instance_id: string;
+  instance_name: string;
+  created: string;
+  width: number;
+  height: number;
+};

@@ -11,6 +11,7 @@ mod instance;
 mod launch;
 mod meta;
 mod paths;
+mod screenshots;
 mod settings;
 mod state;
 
@@ -19,6 +20,7 @@ use tauri::Manager;
 /// Builds and runs the application window.
 pub fn run() {
     let result = tauri::Builder::default()
+        .plugin(tauri_plugin_clipboard_manager::init())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
         .setup(|tauri_app| {
@@ -62,6 +64,11 @@ pub fn run() {
             commands::content::content_add_files,
             commands::content::content_updates,
             commands::content::instance_worlds,
+            commands::screenshots::screenshots_list,
+            commands::screenshots::screenshot_open,
+            commands::screenshots::screenshot_reveal,
+            commands::screenshots::screenshot_copy,
+            commands::screenshots::screenshot_delete,
         ])
         .run(tauri::generate_context!());
 
