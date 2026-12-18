@@ -3,6 +3,7 @@
   import { isActive, openLogs, play, stop } from '../../lib/games.svelte';
   import { lastPlayed, playtime } from '../../lib/format';
   import { t } from '../../lib/i18n.svelte';
+  import { openScreenshots } from '../../lib/screenshots.svelte';
   import { app } from '../../lib/stores.svelte';
   import { LOADERS, type Instance } from '../../lib/types';
   import HorizonInfo from '../HorizonInfo.svelte';
@@ -51,6 +52,11 @@
       ? ([
           { label: t('instances.content'), icon: 'boxes', onclick: showContent },
           { label: t('options.short'), icon: 'settings', onclick: onoptions },
+          {
+            label: t('nav.screenshots'),
+            icon: 'image',
+            onclick: () => openScreenshots(instance.id),
+          },
         ] satisfies MenuItem[])
       : []),
     { label: t('instances.logs'), icon: 'file', onclick: () => openLogs(instance.id) },
@@ -97,6 +103,11 @@
       {#if java}
         <IconButton icon="boxes" label={t('instances.content')} onclick={showContent} />
         <IconButton icon="settings" label={t('options.short')} onclick={onoptions} />
+        <IconButton
+          icon="image"
+          label={t('nav.screenshots')}
+          onclick={() => openScreenshots(instance.id)}
+        />
       {/if}
       <IconButton icon="file" label={t('instances.logs')} onclick={() => openLogs(instance.id)} />
       <IconButton icon="folder" label={t('instances.folder')} onclick={onfolder} />

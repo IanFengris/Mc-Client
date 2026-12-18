@@ -21,6 +21,7 @@ import type {
   Loader,
   LoaderVersion,
   Options,
+  Screenshot,
   Settings,
   SystemInfo,
 } from './types';
@@ -118,6 +119,13 @@ export const resetSkin = (accountId: string) => invoke<void>('skin_reset', { acc
 export const listCapes = (accountId: string) => invoke<Cape[]>('capes_list', { accountId });
 export const selectCape = (accountId: string, capeId: string | null) =>
   invoke<void>('cape_select', { accountId, capeId });
+export const listScreenshots = (instanceId: string | null) =>
+  invoke<Screenshot[]>('screenshots_list', { instanceId });
+/** The four actions on one screenshot. */
+export const screenshotAction = (
+  action: 'open' | 'reveal' | 'copy' | 'delete',
+  { instance_id, file_name }: Screenshot,
+) => invoke<void>(`screenshot_${action}`, { instanceId: instance_id, fileName: file_name });
 
 export const horizonStatus = () => invoke<HorizonStatus>('horizon_status');
 export const updateHorizon = () => invoke<HorizonStatus>('horizon_update');

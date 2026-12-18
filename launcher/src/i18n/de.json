@@ -199,5 +199,19 @@
   "instances.more": "Weitere Aktionen für {name}",
   "instances.neverPlayed": "Noch nie gespielt",
   "instances.lastPlayed": "Zuletzt gespielt am {date}",
-  "instances.playtime": "{hours} Std. {minutes} Min. gespielt"
+  "instances.playtime": "{hours} Std. {minutes} Min. gespielt",
+  "screenshots.allInstances": "Alle Instanzen",
+  "screenshots.empty": "Noch keine Screenshots",
+  "screenshots.emptyHint": "Drücke im Spiel F2, um einen aufzunehmen.",
+  "screenshots.alt": "Screenshot aus {name}, {date}",
+  "screenshots.previous": "Vorheriger Screenshot",
+  "screenshots.next": "Nächster Screenshot",
+  "screenshots.open": "Öffnen",
+  "screenshots.copy": "Bild kopieren",
+  "screenshots.reveal": "Im Ordner anzeigen",
+  "screenshots.delete": "Löschen",
+  "screenshots.copied": "Screenshot kopiert",
+  "screenshots.deleted": "Screenshot in den Papierkorb verschoben",
+  "screenshots.deleteTitle": "Screenshot löschen",
+  "screenshots.confirmDelete": "{name} in den Papierkorb verschieben?"
 }

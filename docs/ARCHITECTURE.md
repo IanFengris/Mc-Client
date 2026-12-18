@@ -23,6 +23,7 @@ Svelte UI (launcher/src)  <-- invoke() / events -->  Rust backend (launcher/src-
 | `launch/` | Downloads everything and starts the game, see its README |
 | `horizon/` | Rust instances: downloads and starts Horizon, see its README |
 | `content/` | Search, install and manage mods and packs, see its README |
+| `screenshots/` | Screenshots the game saved, see its README |
 | `commands/` | Thin functions the UI can call |
 
 ## Frontend (`launcher/src`)
