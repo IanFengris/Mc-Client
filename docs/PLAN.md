@@ -1,7 +1,7 @@
 # Plan: Rust Minecraft launcher + in-game client mod
 
 ## 0. Context
-The user wants their own Minecraft launcher. It has Prism Launcher's features and a better UI, the launcher itself is written in Rust, and it adds NoRisk-style in-game features (Right-Shift menu, zoom, minimap, ...).
+The user wants their own Minecraft launcher. It has Prism Launcher's features and a better UI, the launcher itself is written in Rust, and it adds NoRisk-style in-game features (Right-Shift menu, zoom, ...).
 
 Repo: `c:\Users\vince\OneDrive\Desktop\Plugins-Coding\Eigener Client` (git, **SHA-256** object format, branch `main`, remote `origin = git@github.com:IanFengris/Mc-Client.git`). It currently contains only `.gitignore`.
 
@@ -172,6 +172,7 @@ Keyring entry for each Microsoft account: service `APP_NAME`, user `<profile uui
 ---
 
 ## 5. Launcher features, as milestones
+M1 to M12 are built; see the README for what is still untested.
 Implement them **in this order**. Each milestone is one or more commits.
 
 ### M1: Scaffold
@@ -447,7 +448,7 @@ src/
 **Performance rules for all modules:**
 - Mixins first check a plain `static boolean` (e.g. `if (!ItemPhysics.enabled) return;`) and do nothing else when the module is off.
 - No allocations in render paths: reuse `Vector3f` and `Matrix4f`, no streams or lambdas per frame.
-- Expensive work (minimap colors) runs incrementally or on a background thread with results applied on the render thread.
+- Expensive work runs incrementally or on a background thread with results applied on the render thread.
 - Never block the render thread with IO; config saves run off-thread.
 
 ### 8.3 Right-Shift menu (module grid)
@@ -467,16 +468,8 @@ src/
 - A mixin on `DisconnectedScreen#init` adds a **"Reconnect"** button under the existing one. It calls `ConnectScreen.startConnecting(parent, minecraft, address, serverData, false, null)`; match the signature of your MC version.
 - Auto-reconnect setting (off by default) with a delay (1–60 s, default 5). The button then shows "Reconnect (5)" counting down in `tick()`. Clicking "Cancel auto-reconnect" stops it.
 
-### 8.6 Minimap + waypoints
-- **Minimap** (HUD, top-right; settings: size 64–256, zoom 1–4, square/round, rotate with player, show coords, show entities (players only, off by default for performance)):
-  - A per-chunk color cache: `Map<Long chunkPos, int[256] argb>`. For each column, color = `blockState.getMapColor(level, pos).calculateRGBColor(MapColor.Brightness.NORMAL)` at the `Heightmap.Types.WORLD_SURFACE` height, plus height shading vs. the north neighbour, plus water depth shading.
-  - Fill it on `ClientChunkEvents.CHUNK_LOAD`. Recompute dirty chunks on block updates, throttled to at most N chunks per tick. Drop entries on `CHUNK_UNLOAD` and on world change.
-  - Draw into one `NativeImage` / `DynamicTexture` sized to the map and re-upload only when it changed (at most every 2nd tick). Draw the player arrow on top and the waypoint markers at the edge.
-  - Hide it when the F3 debug screen or the GUI is hidden (F1).
-- **Waypoints**: stored in `config/mcclient/waypoints/<server-or-world>.json` with `{ name, x, y, z, dimension, color, visible }`.
-  - Keybind (default `B`) opens "Add waypoint" pre-filled with the current position. There is also a list screen (edit/delete/toggle).
-  - In-world rendering: a beacon-like beam (optional) plus a label with the distance, always facing the camera, scaled with distance and clamped. Use the Fabric world-render event of that MC version (`WorldRenderEvents.AFTER_TRANSLUCENT` or its successor).
-  - Optional: create a death waypoint automatically on death.
+### 8.6 (removed)
+The minimap and waypoints were removed again at the user's request.
 
 ### 8.7 Item physics + particles
 - **Item physics**: a mixin in `ItemEntityRenderer#render`. On the ground, replace the bobbing/rotation with a flat orientation (rotate 90° on X, random fixed Y rotation seeded by the entity id). In the air, spin depending on the velocity. Settings: rotation speed. Blocks lie on their side.
@@ -511,7 +504,7 @@ Start with one MC version. Once v1 works, add more 1.21.x versions with **Stonec
 7. Screenshots: press F2 in game and see the screenshot in the gallery.
 8. Servers: add one, join it with the Join button.
 9. Vanilla 1.8.9 and Forge 1.12.2 + 1.20.1 launch.
-10. Client mod: `cd client-mod && ./gradlew runClient`, then test Right-Shift → grid, toggle each module, zoom, minimap + waypoint, item physics, particles at 0%, own name tag in F5, view model sliders, and disconnect from a server → reconnect + auto-reconnect countdown. Then run it in a launcher-created instance with Sodium + Iris + a shader pack and check the FPS with the mod's modules on vs. the mod removed: no noticeable drop.
+10. Client mod: `cd client-mod && ./gradlew runClient`, then test Right-Shift → grid, toggle each module, zoom, item physics, particles at 0%, own name tag in F5, view model sliders, and disconnect from a server → reconnect + auto-reconnect countdown. Then run it in a launcher-created instance with Sodium + Iris + a shader pack and check the FPS with the mod's modules on vs. the mod removed: no noticeable drop.
 11. Rust instance: Horizon downloads/starts or shows the documented limitation, and the banner is visible.
 
 ## 10. What the user must provide

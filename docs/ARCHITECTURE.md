@@ -4,7 +4,7 @@
 Svelte UI (launcher/src)  <-- invoke() / events -->  Rust backend (launcher/src-tauri)
                                                           |  downloads + starts
                                                           v
-                                                     Minecraft (Java) <- client mod (planned)
+                                                     Minecraft (Java) <- client mod (client-mod/)
 ```
 
 ## Backend (`launcher/src-tauri/src`)
