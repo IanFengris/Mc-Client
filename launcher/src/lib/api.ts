@@ -15,6 +15,7 @@ import type {
   SearchHit,
   DeviceCode,
   GameVersion,
+  HorizonStatus,
   Instance,
   InstanceSetup,
   ExportEntry,
@@ -158,3 +159,5 @@ export const deleteServer = (id: string, server: Server) =>
 export const moveServer = (id: string, server: Server, up: boolean) =>
   invoke<void>('server_move', { id, ...expected(server), up });
 export const pingServer = (address: string) => invoke<ServerStatus>('server_ping', { address });
+export const horizonStatus = () => invoke<HorizonStatus>('horizon_status');
+export const updateHorizon = () => invoke<HorizonStatus>('horizon_update');

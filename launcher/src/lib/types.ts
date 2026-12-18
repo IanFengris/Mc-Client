@@ -231,3 +231,9 @@ export interface ServerStatus {
   /** `data:` URL. */
   icon: string | null;
 }
+
+export interface HorizonStatus {
+  /** `game` is started directly; `launcher` is Horizon's own launcher. */
+  channel: 'game' | 'launcher';
+  version: string | null;
+}

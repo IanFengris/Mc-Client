@@ -7,12 +7,13 @@ mod java;
 pub mod log_parser;
 pub mod process;
 mod rules;
+mod tree;
 mod version;
 
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
-use self::version::{read_json, VersionJson};
+use self::version::{read_json, Artifact, VersionJson};
 use crate::app::APP_NAME;
 use crate::auth::Session;
 use crate::client_mod;
@@ -93,6 +94,18 @@ impl Job<'_> {
     fn client_jar(&self) -> Result<PathBuf, AppError> {
         let id = &self.instance.mc_version;
         Ok(safe_join(&self.paths.versions_dir(), id)?.join(format!("{id}.jar")))
+    }
+
+    /// Version JSON, client jar and server download of an installed version, for Horizon.
+    pub fn horizon_inputs(&self) -> Result<(PathBuf, PathBuf, Artifact), AppError> {
+        let client_jar = self.client_jar()?;
+        let version_json = client_jar.with_extension("json");
+        let version: VersionJson = read_json(&version_json)?;
+        let server = version
+            .downloads
+            .and_then(|downloads| downloads.server)
+            .ok_or_else(|| AppError::Invalid("This version has no server download.".into()))?;
+        Ok((version_json, client_jar, server))
     }
 
     async fn java(&self, version: &VersionJson) -> Result<PathBuf, AppError> {

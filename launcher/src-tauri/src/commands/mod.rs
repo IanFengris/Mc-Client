@@ -2,6 +2,7 @@
 
 pub mod accounts;
 pub mod content;
+pub mod horizon;
 pub mod instances;
 pub mod launch;
 pub mod packs;

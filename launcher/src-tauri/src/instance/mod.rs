@@ -11,12 +11,11 @@ use serde::{Deserialize, Serialize};
 
 use self::options::Options;
 use crate::error::AppError;
+use crate::horizon::MINECRAFT_VERSION as RUST_VERSION;
 use crate::paths::{write_json, Paths};
 
 const FILE: &str = "instance.json";
 const MAX_NAME_LENGTH: usize = 64;
-/// Horizon, the Rust rewrite, only supports this version.
-const RUST_VERSION: &str = "26.3";
 
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]

@@ -6,6 +6,7 @@
   import { openScreenshots } from '../../lib/screenshots.svelte';
   import { app } from '../../lib/stores.svelte';
   import { LOADERS, type Instance } from '../../lib/types';
+  import HorizonInfo from '../HorizonInfo.svelte';
   import PlayButton from '../PlayButton.svelte';
   import Badge from '../ui/Badge.svelte';
   import Card from '../ui/Card.svelte';
@@ -49,7 +50,6 @@
     {
       label: t(active ? 'game.stop' : 'home.play'),
       icon: active ? 'x' : 'play',
-      disabled: !java,
       onclick: () => (active ? stop(instance.id) : play(instance.id)),
     },
     ...(java
@@ -100,6 +100,7 @@
   <p class="text-xs text-(--muted)">
     {lastPlayed(instance)}<br />{playtime(instance)}
   </p>
+  {#if !java}<HorizonInfo {instance} />{/if}
   <div class="mt-auto flex flex-wrap items-center justify-between gap-2">
     <PlayButton {instance} />
     <span class="flex">

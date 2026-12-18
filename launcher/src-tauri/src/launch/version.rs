@@ -68,6 +68,7 @@ pub struct Artifact {
 #[derive(Debug, Clone, Deserialize)]
 pub struct Downloads {
     pub client: Artifact,
+    pub server: Option<Artifact>,
 }
 
 #[derive(Debug, Clone, Deserialize)]

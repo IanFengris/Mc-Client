@@ -13,10 +13,17 @@ several games at once, start settings, Modrinth search and install, mod manageme
 reconnect, item physics, particle settings, own name tag and view model.
 See [client-mod/README.md](client-mod/README.md).
 
-**Built but untested** (needs your own keys): Microsoft login, CurseForge.
+**Rust instances** (Minecraft 26.3 only) run [Horizon](https://github.com/horizon-rust/horizon),
+downloaded from its official releases. McClient has no game code of its own. Limitations:
+- Horizon only lets an owner of Minecraft start it. With a Microsoft account selected, McClient
+  starts its Nightly build directly (untested, see below). Without one, "Play" opens Horizon's own
+  launcher, where you sign in; the game is then installed and started there.
+- Java mods, Fabric/Quilt/Forge and Java shader mods do not work, and there is no version picker.
+
+**Built but untested** (needs your own keys): Microsoft login, CurseForge, the direct Horizon start.
 
 **Not built yet:** import/export and modpacks, screenshots, skins, server list, Discord status,
-auto-updater, Rust (Horizon) instances. Linux has not been tried.
+auto-updater. Linux has not been tried.
 
 The roadmap is in [docs/PLAN.md](docs/PLAN.md), the code layout in
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).

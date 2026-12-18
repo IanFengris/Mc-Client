@@ -21,6 +21,7 @@ Svelte UI (launcher/src)  <-- invoke() / events -->  Rust backend (launcher/src-
 | `instance/` | Instances and their folders; `export/` and `import/` (modpacks), see their READMEs |
 | `meta/` | Minecraft and loader version lists |
 | `launch/` | Downloads everything and starts the game, see its README |
+| `horizon/` | Rust instances: downloads and starts Horizon, see its README |
 | `content/` | Search, install and manage mods and packs, see its README |
 | `screenshots/` | Screenshots the game saved, see its README |
 | `servers/` | The server list (`servers.dat`) and server pings, see its README |

@@ -6,6 +6,7 @@ use tauri::{AppHandle, Emitter, Manager, State};
 use crate::auth::{self, session};
 use crate::client_mod;
 use crate::error::AppError;
+use crate::horizon;
 use crate::instance::{self, options::Options, Instance, Kind};
 use crate::launch::{log_parser::LogLine, process, Job};
 use crate::settings;
@@ -66,17 +67,15 @@ pub async fn instance_launch(
         let paths = state.paths();
         (instance::get(&paths, &id)?, auth::load(&paths)?)
     };
-    if instance.kind == Kind::Rust {
-        return Err(AppError::Invalid(
-            "Rust instances can't be started yet.".into(),
-        ));
-    }
     let account = accounts
         .accounts
         .iter()
         .find(|account| Some(&account.id) == accounts.selected.as_ref())
-        .cloned()
-        .ok_or_else(|| AppError::Invalid("Add an account before playing.".into()))?;
+        .cloned();
+    // Without one, a Rust instance opens Horizon's launcher, which has its own sign-in.
+    if account.is_none() && instance.kind == Kind::Java {
+        return Err(AppError::Invalid("Add an account before playing.".into()));
+    }
 
     let (stop, stopped) = tokio::sync::oneshot::channel();
     let shared_account = {
@@ -86,8 +85,9 @@ pub async fn instance_launch(
                 "This instance is already running.".into(),
             ));
         }
-        let shared = running.values().any(|game| game.account_id == account.id);
-        let account_id = account.id.clone();
+        let account_id = account.as_ref().map_or_else(String::new, |a| a.id.clone());
+        let shared =
+            !account_id.is_empty() && running.values().any(|game| game.account_id == account_id);
         running.insert(
             id.clone(),
             Running {
@@ -122,40 +122,76 @@ pub async fn instance_launch(
     Ok(Started { shared_account })
 }
 
+/// Downloads what is missing and returns the program to start.
+async fn prepare(
+    app: &AppHandle,
+    instance: &Instance,
+    accounts: &auth::AccountList,
+    account: Option<&auth::Account>,
+    join_server: Option<&str>,
+) -> Result<horizon::Start, AppError> {
+    let state = app.state::<AppState>();
+    let id = instance.id.as_str();
+    let paths = state.paths().clone();
+    let settings = settings::load(&paths)?;
+    progress(app, id, "preparing", "account", 0, 0);
+    let report = |stage: &str, done, total| progress(app, id, "preparing", stage, done, total);
+
+    if instance.kind == Kind::Rust {
+        let _horizon = state.horizon.lock().await;
+        return horizon::prepare(horizon::Context {
+            http: &state.http,
+            paths: &paths,
+            settings: &settings,
+            instance,
+            accounts,
+            account,
+            install: &state.install,
+            progress: &report,
+            on_lines: &|lines| send_lines(app, id, lines),
+        })
+        .await;
+    }
+    let account =
+        account.ok_or_else(|| AppError::Invalid("Add an account before playing.".into()))?;
+    let session = session::create(&state.http, accounts, account).await?;
+    let client_mod_dir = client_mod::dir(app);
+    let job = Job {
+        http: &state.http,
+        paths: &paths,
+        instance,
+        client_mod_dir: client_mod_dir.as_deref(),
+        join_server,
+        progress: &report,
+    };
+    // Two launches must not write the same shared files at once.
+    let _installing = state.install.lock().await;
+    let prepared = job.prepare(&settings, &session).await?;
+    Ok(horizon::Start {
+        prepared,
+        env: instance.options.env.clone(),
+        stdin: None,
+        secret: session.access_token,
+    })
+}
+
+fn send_lines(app: &AppHandle, id: &str, lines: Vec<LogLine>) {
+    // The window may already be closed; then there is nobody to tell.
+    let _ = app.emit("game://log", Lines { id, lines });
+}
+
 /// Prepares and runs one game. Returns `None` if it was stopped while preparing.
 async fn play(
     app: &AppHandle,
-    mut instance: Instance,
+    instance: Instance,
     accounts: auth::AccountList,
-    account: auth::Account,
+    account: Option<auth::Account>,
     join_server: Option<String>,
     mut stopped: tokio::sync::oneshot::Receiver<()>,
 ) -> Result<Option<i32>, AppError> {
-    let state = app.state::<AppState>();
     let id = instance.id.clone();
-    let paths = state.paths().clone();
-    let settings = settings::load(&paths)?;
-    progress(app, &id, "preparing", "account", 0, 0);
-
-    let report = |stage: &str, done, total| progress(app, &id, "preparing", stage, done, total);
-    let client_mod_dir = client_mod::dir(app);
-    let prepare = async {
-        let session = session::create(&state.http, &accounts, &account).await?;
-        let job = Job {
-            http: &state.http,
-            paths: &paths,
-            instance: &instance,
-            client_mod_dir: client_mod_dir.as_deref(),
-            join_server: join_server.as_deref(),
-            progress: &report,
-        };
-        // Two launches must not write the same shared files at once.
-        let _installing = state.install.lock().await;
-        let prepared = job.prepare(&settings, &session).await?;
-        Ok::<_, AppError>((prepared, session.access_token))
-    };
-    let (prepared, secret) = tokio::select! {
-        result = prepare => result?,
+    let start = tokio::select! {
+        result = prepare(app, &instance, &accounts, account.as_ref(), join_server.as_deref()) => result?,
         _ = &mut stopped => return Ok(None),
     };
 
@@ -163,21 +199,26 @@ async fn play(
     let started = std::time::Instant::now();
     let extras = process::Extras {
         wrapper: instance.options.wrapper.as_deref(),
-        env: &instance.options.env,
-        secret: &secret,
+        env: &start.env,
+        secret: &start.secret,
+        stdin: start.stdin.as_deref(),
+        log_name: process::GAME_LOG,
+        kill_on_drop: false,
     };
-    let code = process::run(prepared, extras, stopped, |lines| {
-        let _ = app.emit("game://log", Lines { id: &id, lines });
-    })
-    .await?;
-
-    // Read again: the user may have edited the instance while playing.
-    let paths = state.paths();
-    instance = instance::get(&paths, &id)?;
-    instance.playtime_secs += started.elapsed().as_secs();
-    instance.last_played = Some(chrono::Utc::now().to_rfc3339());
-    instance::save(&paths, &instance)?;
+    let on_lines = |lines| send_lines(app, &id, lines);
+    let code = process::run(start.prepared, extras, &mut stopped, on_lines).await?;
+    record_playtime(app, &id, started.elapsed())?;
     Ok(Some(code))
+}
+
+fn record_playtime(app: &AppHandle, id: &str, played: std::time::Duration) -> Result<(), AppError> {
+    let state = app.state::<AppState>();
+    let paths = state.paths();
+    // Read again: the user may have edited the instance while playing.
+    let mut instance = instance::get(&paths, id)?;
+    instance.playtime_secs += played.as_secs();
+    instance.last_played = Some(chrono::Utc::now().to_rfc3339());
+    instance::save(&paths, &instance)
 }
 
 /// Whether the in-game features exist for this Minecraft version.

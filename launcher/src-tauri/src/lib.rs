@@ -6,6 +6,7 @@ mod client_mod;
 mod commands;
 mod content;
 mod error;
+mod horizon;
 mod http;
 mod instance;
 mod launch;
@@ -90,6 +91,8 @@ pub fn run() {
             commands::screenshots::screenshot_reveal,
             commands::screenshots::screenshot_copy,
             commands::screenshots::screenshot_delete,
+            commands::horizon::horizon_status,
+            commands::horizon::horizon_update,
         ])
         .run(tauri::generate_context!());
 
