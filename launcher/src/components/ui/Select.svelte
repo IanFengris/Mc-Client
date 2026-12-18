@@ -1,4 +1,5 @@
-<!-- A dropdown. With `label` it shows the label on the left, otherwise pass `aria-label`. -->
+<!-- A dropdown (a list with `size`). With `label` it shows the label on the left, otherwise pass
+     `aria-label`. -->
 <script lang="ts">
   import type { HTMLSelectAttributes } from 'svelte/elements';
 
@@ -10,7 +11,7 @@
     ...rest
   }: Omit<HTMLSelectAttributes, 'value' | 'onchange'> & {
     value?: string;
-    options: { value: string; label: string }[];
+    options: { value: string; label: string; disabled?: boolean }[];
     label?: string;
     onchange?: (value: string) => void;
   } = $props();
@@ -19,7 +20,7 @@
 {#snippet control()}
   <select {...rest} bind:value onchange={() => onchange?.(value)}>
     {#each options as option (option.value)}
-      <option value={option.value}>{option.label}</option>
+      <option value={option.value} disabled={option.disabled}>{option.label}</option>
     {/each}
   </select>
 {/snippet}
@@ -59,6 +60,17 @@
   option {
     background: var(--surface);
     color: var(--text);
+  }
+
+  /* With `size` it is an always-open list. */
+  select[size] {
+    appearance: auto;
+    padding: 4px;
+    background: var(--surface);
+  }
+
+  select[size] option {
+    padding: 4px 8px;
   }
 
   /* Edge (the Windows webview) can also style the opened list. Others keep the system list. */

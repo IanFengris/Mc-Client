@@ -6,8 +6,11 @@
   import { t } from '../lib/i18n.svelte';
   import { changeAccounts } from '../lib/stores.svelte';
   import type { AppError, DeviceCode } from '../lib/types';
+  import Button from './ui/Button.svelte';
+  import Modal from './ui/Modal.svelte';
+  import TextField from './ui/TextField.svelte';
 
-  let element: HTMLDialogElement;
+  let isOpen = $state(false);
   let name = $state('');
   let error = $state('');
   let code = $state<DeviceCode | null>(null);
@@ -19,7 +22,7 @@
     error = '';
     code = null;
     busy = false;
-    element.showModal();
+    isOpen = true;
   }
 
   onMount(() => {
@@ -31,7 +34,7 @@
         error = event.payload.error;
       } else {
         await changeAccounts(api.listAccounts);
-        element.close();
+        isOpen = false;
       }
     });
     return () => void unlisten.then((stop) => stop());
@@ -45,7 +48,7 @@
         (message) => (error = message),
       )
     )
-      element.close();
+      isOpen = false;
   }
 
   async function startMicrosoft() {
@@ -65,45 +68,45 @@
     await openUrl(code.verification_uri);
   }
 
-  function cancelLogin() {
-    if (busy) api.cancelMicrosoftLogin();
+  /** Closing the dialog also stops a login that is still waiting. */
+  function setOpen(open: boolean) {
+    if (!open && isOpen && busy) api.cancelMicrosoftLogin();
+    isOpen = open;
   }
 </script>
 
-<dialog
-  bind:this={element}
-  onclose={cancelLogin}
-  class="card m-auto w-96 text-(--text) backdrop:bg-black/60"
-  aria-label={t('accounts.add')}
->
+<Modal bind:open={() => isOpen, setOpen} title={t('accounts.add')}>
   <div class="flex flex-col gap-3">
-    <h2 class="text-lg font-bold">{t('accounts.add')}</h2>
-
     {#if code}
       <p>{t('accounts.enterCode')}</p>
       <p class="text-center text-3xl font-bold tracking-widest select-text">{code.user_code}</p>
-      <button class="button" onclick={copyAndOpen}>{t('accounts.copyAndOpen')}</button>
+      <Button variant="primary" icon="copy" onclick={copyAndOpen}>
+        {t('accounts.copyAndOpen')}
+      </Button>
       <p class="text-sm text-(--muted)">{t('accounts.waiting')}</p>
     {:else}
-      <button class="button" disabled={!microsoftAvailable || busy} onclick={startMicrosoft}>
+      <Button variant="primary" disabled={!microsoftAvailable || busy} onclick={startMicrosoft}>
         {t('accounts.signInMicrosoft')}
-      </button>
+      </Button>
       {#if !microsoftAvailable}
         <p class="text-sm text-(--muted)">{t('accounts.noClientId')}</p>
       {/if}
       <form class="flex gap-2" onsubmit={addOffline}>
-        <input
-          class="field min-w-0 flex-1"
-          bind:value={name}
-          maxlength="16"
-          placeholder={t('accounts.offlineName')}
-          aria-label={t('accounts.offlineName')}
-        />
-        <button class="button" type="submit">{t('accounts.addOffline')}</button>
+        <div class="min-w-0 flex-1">
+          <TextField
+            bind:value={name}
+            maxlength={16}
+            placeholder={t('accounts.offlineName')}
+            aria-label={t('accounts.offlineName')}
+          />
+        </div>
+        <Button type="submit">{t('accounts.addOffline')}</Button>
       </form>
     {/if}
 
-    {#if error}<p class="text-red-500" role="alert">{error}</p>{/if}
-    <button class="button" onclick={() => element.close()}>{t('dialog.cancel')}</button>
+    {#if error}<p class="text-(--danger)" role="alert">{error}</p>{/if}
   </div>
-</dialog>
+  {#snippet actions()}
+    <Button onclick={() => setOpen(false)}>{t('dialog.cancel')}</Button>
+  {/snippet}
+</Modal>

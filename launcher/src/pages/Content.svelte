@@ -1,7 +1,15 @@
 <script lang="ts">
   import { getCurrentWebview } from '@tauri-apps/api/webview';
-  import { confirm, open } from '@tauri-apps/plugin-dialog';
+  import { open } from '@tauri-apps/plugin-dialog';
   import { onMount } from 'svelte';
+  import Button from '../components/ui/Button.svelte';
+  import Card from '../components/ui/Card.svelte';
+  import ConfirmDialog from '../components/ui/ConfirmDialog.svelte';
+  import EmptyState from '../components/ui/EmptyState.svelte';
+  import IconButton from '../components/ui/IconButton.svelte';
+  import Spinner from '../components/ui/Spinner.svelte';
+  import Tabs from '../components/ui/Tabs.svelte';
+  import Toggle from '../components/ui/Toggle.svelte';
   import * as api from '../lib/api';
   import { hasOptimization, installOptimization, KINDS } from '../lib/content';
   import { t } from '../lib/i18n.svelte';
@@ -61,12 +69,12 @@
     if (files && instance) await run('add', () => api.addContentFiles(instance.id, kind, files));
   }
 
-  async function remove(item: ContentItem) {
-    const sure = await confirm(t('content.confirmDelete', { name: item.title }), {
-      kind: 'warning',
-    });
-    if (sure && instance)
-      await run('delete', () => api.deleteContent(instance.id, kind, item.file_name));
+  let asking = $state(false);
+  let doomed = $state<ContentItem | null>(null);
+
+  function remove() {
+    const file = doomed!.file_name;
+    run('delete', () => api.deleteContent(instance!.id, kind, file));
   }
 
   const check = () =>
@@ -93,64 +101,71 @@
 
 <section class="flex flex-col gap-3 p-6">
   <div class="flex flex-wrap items-center gap-2">
-    <button class="button" onclick={() => (app.page = 'instances')} aria-label={t('nav.instances')}>
-      ←
-    </button>
-    <h1 class="mr-auto text-2xl font-bold">{instance?.name}</h1>
-    {#each kinds as value (value)}
-      <button
-        class="button {kind === value ? 'border-(--accent)! font-bold' : ''}"
-        aria-pressed={kind === value}
-        onclick={() => (kind = value)}
-      >
-        {t(`kind.${value}`)}
-      </button>
-    {/each}
+    <IconButton icon="back" label={t('nav.instances')} onclick={() => (app.page = 'instances')} />
+    <h1 class="mr-auto text-2xl">{instance?.name}</h1>
+    <Tabs
+      label={t('instances.content')}
+      tabs={kinds.map((id) => ({ id, label: t(`kind.${id}`) }))}
+      bind:selected={() => kind, (value) => (kind = value as ContentKind)}
+    />
   </div>
-  <div class="flex flex-wrap gap-2">
-    <button class="button" onclick={() => (app.page = 'browse')}>{t('content.browse')}</button>
-    <button class="button" onclick={addFiles}>{t('content.addFiles')}</button>
-    <button class="button" disabled={busy !== ''} onclick={check}>{t('content.check')}</button>
+  <div class="flex flex-wrap items-center gap-2">
+    <Button icon="compass" onclick={() => (app.page = 'browse')}>{t('content.browse')}</Button>
+    <Button icon="plus" onclick={addFiles}>{t('content.addFiles')}</Button>
+    <Button icon="refresh" disabled={busy !== ''} onclick={check}>{t('content.check')}</Button>
     {#if updates.length}
-      <button class="button" disabled={busy !== ''} onclick={() => update(updates)}>
+      <Button variant="primary" disabled={busy !== ''} onclick={() => update(updates)}>
         {t('content.updateAll', { count: updates.length })}
-      </button>
+      </Button>
     {/if}
     {#if kind === 'mod' && instance && hasOptimization(instance)}
-      <button class="button" disabled={busy !== ''} onclick={optimize}>
-        {t('content.optimize')}
-      </button>
+      <Button disabled={busy !== ''} onclick={optimize}>{t('content.optimize')}</Button>
     {/if}
-    {#if busy}<span role="status">{t('instances.loading')}</span>{/if}
+    {#if busy}<Spinner />{/if}
   </div>
 
   <ul class="flex flex-col gap-2">
     {#each items as item (item.file_name)}
       {@const next = updates.find((u) => u.file_name === item.file_name)}
-      <li class="card flex items-center gap-3 p-3!">
-        <input
-          type="checkbox"
-          checked={item.enabled}
-          aria-label={t('content.enabled', { name: item.title })}
-          onchange={(e) => {
-            const enabled = e.currentTarget.checked;
-            run('toggle', () => api.setContentEnabled(instance!.id, kind, item.file_name, enabled));
-          }}
-        />
-        {#if item.icon_url}<img class="size-10 rounded" src={item.icon_url} alt="" />{/if}
-        <div class="min-w-0 flex-1 {item.enabled ? '' : 'opacity-50'}">
-          <p class="truncate font-bold">{item.title}</p>
-          <p class="truncate text-xs text-(--muted)">{item.version ?? ''} {item.file_name}</p>
-        </div>
-        {#if next}
-          <button class="button" disabled={busy !== ''} onclick={() => update([next])}>
-            {t('content.update')}
-          </button>
-        {/if}
-        <button class="button" onclick={() => remove(item)}>{t('instances.delete')}</button>
+      <li>
+        <Card row>
+          <Toggle
+            hideLabel
+            label={t('content.enabled', { name: item.title })}
+            checked={item.enabled}
+            onchange={(enabled) =>
+              run('toggle', () =>
+                api.setContentEnabled(instance!.id, kind, item.file_name, enabled),
+              )}
+          />
+          {#if item.icon_url}<img class="size-10 rounded-lg" src={item.icon_url} alt="" />{/if}
+          <div class="min-w-0 flex-1 {item.enabled ? '' : 'opacity-50'}">
+            <p class="truncate font-bold">{item.title}</p>
+            <p class="truncate text-xs text-(--muted)">{item.version ?? ''} {item.file_name}</p>
+          </div>
+          {#if next}
+            <Button icon="download" disabled={busy !== ''} onclick={() => update([next])}>
+              {t('content.update')}
+            </Button>
+          {/if}
+          <IconButton
+            icon="trash"
+            label="{t('instances.delete')}: {item.title}"
+            onclick={() => ((doomed = item), (asking = true))}
+          />
+        </Card>
       </li>
     {:else}
-      <p class="text-(--muted)">{t('content.empty')}</p>
+      <li><EmptyState icon="boxes" title={t('content.empty')} /></li>
     {/each}
   </ul>
 </section>
+
+<ConfirmDialog
+  bind:open={asking}
+  title={t('instances.delete')}
+  message={t('content.confirmDelete', { name: doomed?.title ?? '' })}
+  confirmLabel={t('instances.delete')}
+  danger
+  onconfirm={remove}
+/>

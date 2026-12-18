@@ -27,6 +27,8 @@
     external: 'M14 4h6v6M20 4l-9 9M18 14v6H4V6h6',
     copy: 'M9 9h11v11H9zM5 15H4V4h11v1',
     rotate: 'M4 12a8 8 0 1 1 2.5 5.8M4 20v-5h5',
+    file: 'M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6',
+    back: 'M20 12H4M10 6l-6 6 6 6',
     discord:
       'M8 6c-2 .5-3 1-3 1-2 3-2.5 7-2 10 1.5 1 3 2 5 2l1-2c2 .7 4 .7 6 0l1 2c2 0 3.5-1 5-2 .5-3 0-7-2-10 0 0-1-.5-3-1l-.5 1a12 12 0 0 0-7 0zM9 12.5h.01M15 12.5h.01',
   } as const;
@@ -44,7 +46,7 @@
   viewBox="0 0 24 24"
   fill="none"
   stroke="currentColor"
-  stroke-width="2"
+  stroke-width={name === 'more' ? 3.5 : 2}
   stroke-linecap="round"
   stroke-linejoin="round"
   aria-hidden="true"

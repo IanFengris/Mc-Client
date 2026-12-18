@@ -7,16 +7,19 @@
   let {
     variant = 'default',
     icon,
+    large = false,
     children,
     ...rest
   }: HTMLButtonAttributes & {
     variant?: 'default' | 'primary' | 'ghost' | 'danger';
     icon?: IconName;
+    /** The big call to action, e.g. PLAY on the home page. */
+    large?: boolean;
     children: Snippet;
   } = $props();
 </script>
 
-<button type="button" {...rest} class={['button-ui', variant, rest.class]}>
+<button type="button" {...rest} class={['button-ui', variant, { large }, rest.class]}>
   {#if icon}<Icon name={icon} size={16} />{/if}
   {@render children()}
 </button>
@@ -130,5 +133,15 @@
 
   .button-ui.primary:active:not(:disabled) {
     transform: scale(0.97);
+  }
+
+  .button-ui.large {
+    min-width: 16rem;
+    padding: 14px 48px;
+    border-radius: 18px;
+    font-size: 1.5rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
   }
 </style>

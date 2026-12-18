@@ -185,5 +185,12 @@
   "skins.deleted": "Skin deleted.",
   "skins.appliedToast": "Skin applied.",
   "skins.resetToast": "Default skin restored.",
-  "skins.capeChanged": "Cape changed."
+  "skins.capeChanged": "Cape changed.",
+  "dialog.remove": "Remove",
+  "home.recent": "Recently played",
+  "instances.export": "Export (coming soon)",
+  "instances.more": "More actions for {name}",
+  "instances.neverPlayed": "Never played",
+  "instances.lastPlayed": "Last played {date}",
+  "instances.playtime": "{hours} h {minutes} min played"
 }

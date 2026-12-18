@@ -3,18 +3,21 @@
   let {
     checked = $bindable(false),
     label,
+    hideLabel = false,
     disabled = false,
     onchange,
   }: {
     checked?: boolean;
     label: string;
+    /** Shows only the switch; the label is still read aloud. */
+    hideLabel?: boolean;
     disabled?: boolean;
     onchange?: (checked: boolean) => void;
   } = $props();
 </script>
 
 <label class={{ disabled }}>
-  <span>{label}</span>
+  <span class={{ 'sr-only': hideLabel }}>{label}</span>
   <input
     type="checkbox"
     role="switch"
@@ -31,6 +34,15 @@
     justify-content: space-between;
     gap: 1rem;
     cursor: pointer;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 
   .disabled {

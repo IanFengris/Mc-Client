@@ -1,6 +1,8 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import Sidebar from './components/Sidebar.svelte';
+  import Button from './components/ui/Button.svelte';
+  import Card from './components/ui/Card.svelte';
   import Toasts from './components/ui/Toasts.svelte';
   import { watchGames } from './lib/games.svelte';
   import { t } from './lib/i18n.svelte';
@@ -31,9 +33,11 @@
   <Sidebar />
   <main class="flex-1 overflow-auto">
     {#if app.error}
-      <div class="card m-4 flex items-center justify-between gap-4" role="alert">
-        <span class="select-text">{app.error}</span>
-        <button class="button" onclick={() => (app.error = '')}>{t('error.dismiss')}</button>
+      <div class="m-4">
+        <Card row class="justify-between" role="alert">
+          <span class="select-text">{app.error}</span>
+          <Button onclick={() => (app.error = '')}>{t('error.dismiss')}</Button>
+        </Card>
       </div>
     {/if}
     {#if app.page === 'home'}
