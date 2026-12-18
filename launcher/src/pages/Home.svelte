@@ -58,7 +58,7 @@
             <Card lift class="h-full items-start">
               <Button
                 variant="ghost"
-                class="max-w-full"
+                class="-ml-3.5 max-w-full"
                 aria-pressed={instance.id === selected?.id}
                 onclick={() => updateSettings({ selected_instance: instance.id })}
               >
