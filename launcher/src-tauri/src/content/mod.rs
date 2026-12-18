@@ -39,6 +39,48 @@ pub struct Hit {
     pub icon_url: Option<String>,
     pub downloads: u64,
     pub page_url: String,
+    /// Whether it can run on the instance that was searched for.
+    pub compatible: bool,
+}
+
+/// How search results are ordered (Modrinth's `index`).
+#[derive(Debug, Clone, Copy, PartialEq, Default, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Sort {
+    #[default]
+    Relevance,
+    Downloads,
+    Follows,
+    Newest,
+    Updated,
+}
+
+impl Sort {
+    /// The value Modrinth expects.
+    pub fn index(self) -> &'static str {
+        match self {
+            Sort::Relevance => "relevance",
+            Sort::Downloads => "downloads",
+            Sort::Follows => "follows",
+            Sort::Newest => "newest",
+            Sort::Updated => "updated",
+        }
+    }
+}
+
+/// What the Browse page asks for.
+#[derive(Debug, Deserialize)]
+pub struct Filters {
+    pub query: String,
+    /// Every one must apply.
+    #[serde(default)]
+    pub categories: Vec<String>,
+    pub sort: Sort,
+    /// Use the instance's version and loader; `mc_version` and `loader` are then ignored.
+    pub compatible_only: bool,
+    pub mc_version: Option<String>,
+    pub loader: Option<String>,
+    pub offset: u32,
 }
 
 #[derive(Debug, Serialize)]
@@ -78,13 +120,23 @@ pub fn mod_loaders(instance: &Instance) -> &'static [&'static str] {
 
 /// Mods must match version and loader. Everything else only the version.
 pub fn is_compatible(kind: ContentKind, file: &FileInfo, instance: &Instance) -> bool {
-    let version = file.game_versions.contains(&instance.mc_version);
+    fits(kind, &file.game_versions, &file.loaders, instance)
+}
+
+/// The rule behind `is_compatible`, for any list of versions and loaders.
+pub fn fits(
+    kind: ContentKind,
+    versions: &[String],
+    loaders: &[String],
+    instance: &Instance,
+) -> bool {
+    let version = versions.contains(&instance.mc_version);
     match kind {
         ContentKind::Mod => {
-            let loaders = mod_loaders(instance);
-            version && file.loaders.iter().any(|l| loaders.contains(&l.as_str()))
+            let ours = mod_loaders(instance);
+            version && loaders.iter().any(|l| ours.contains(&l.as_str()))
         }
-        ContentKind::Shader => version || file.game_versions.is_empty(),
+        ContentKind::Shader => version || versions.is_empty(),
         ContentKind::ResourcePack | ContentKind::DataPack => version,
     }
 }

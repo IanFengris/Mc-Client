@@ -11,6 +11,7 @@ import type {
   ContentItem,
   ContentKind,
   ContentUpdate,
+  SearchFilters,
   SearchHit,
   DeviceCode,
   GameVersion,
@@ -70,13 +71,8 @@ export const clientModAvailable = (mcVersion: string) =>
 export const setOptions = (id: string, options: Options) =>
   invoke<Instance>('instance_set_options', { id, options });
 
-export const searchContent = (
-  instanceId: string,
-  kind: ContentKind,
-  query: string,
-  category: string | null,
-  offset: number,
-) => invoke<SearchHit[]>('content_search', { instanceId, kind, query, category, offset });
+export const searchContent = (instanceId: string, kind: ContentKind, filters: SearchFilters) =>
+  invoke<SearchHit[]>('content_search', { instanceId, kind, filters });
 export const contentCategories = (kind: ContentKind) =>
   invoke<Category[]>('content_categories', { kind });
 export const installContent = (

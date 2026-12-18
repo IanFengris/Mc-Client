@@ -38,6 +38,7 @@ translation, `i18n/` the language files.
 - `components/settings/`: the parts of the Settings page.
 - `components/instances/`: the instance card with its right-click menu, import and export.
 - `components/servers/`: the server rows and the add/edit dialog of `pages/Servers.svelte`.
+- `components/browse/`: the filter bar and result card of `pages/Browse.svelte`.
 
 **Add a palette:** add an entry with the same keys to `styles/palettes.json` and `palette.<name>`
 to every file in `i18n/`.
