@@ -3,6 +3,7 @@
 use std::fs;
 use std::io::Cursor;
 use std::path::{Path, PathBuf};
+use std::sync::{Mutex, PoisonError};
 
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
@@ -116,21 +117,20 @@ async fn latest(http: &reqwest::Client, channel: Channel) -> Result<Release, App
 fn listed_hash<'a>(checksums: &'a str, asset: &str) -> Option<&'a str> {
     checksums.lines().find_map(|line| {
         let (hash, name) = line.split_once(char::is_whitespace)?;
-        (name.trim_start_matches([' ', '*']) == asset && hash.len() == 64).then_some(hash)
+        let is_sha256 = hash.len() == 64 && hash.bytes().all(|byte| byte.is_ascii_hexdigit());
+        (name.trim_start_matches([' ', '*']) == asset && is_sha256).then_some(hash)
     })
 }
 
-/// Downloads the newest release of `channel`, verifies and unpacks it, and removes older ones.
-///
-/// shortcut: checks SHA256SUMS over HTTPS but not its Ed25519 signature; verify that too if
-/// Horizon ever serves downloads from somewhere other than its GitHub releases.
-pub async fn install_latest(
-    http: &reqwest::Client,
-    paths: &Paths,
-    channel: Channel,
-    progress: &(dyn Fn(&str, usize, usize) + Send + Sync),
-) -> Result<Build, AppError> {
-    progress("horizon-download", 0, 0);
+/// The newest release of one channel and where to get it.
+struct Source {
+    build: Build,
+    asset: &'static str,
+    url: String,
+    sha256: String,
+}
+
+async fn find_latest(http: &reqwest::Client, channel: Channel) -> Result<Source, AppError> {
     let release = latest(http, channel).await?;
     let asset = match channel {
         Channel::Launcher => LAUNCHER_ASSET,
@@ -139,7 +139,7 @@ pub async fn install_latest(
     let base = format!("{DOWNLOAD_URL}/{}", release.tag_name);
     let checksums = get(http, &format!("{base}/{CHECKSUMS}")).await?;
     let checksums = checksums.text().await?;
-    let expected = listed_hash(&checksums, asset).ok_or_else(|| {
+    let sha256 = listed_hash(&checksums, asset).ok_or_else(|| {
         AppError::Invalid(format!(
             "Horizon's checksum list has no entry for {asset}. Try again later."
         ))
@@ -151,35 +151,88 @@ pub async fn install_latest(
             version: release.tag_name.clone(),
         },
         Channel::Game => Build {
-            folder: format!("nightly-{}", &expected[..12]),
+            folder: format!("nightly-{}", &sha256[..12]),
             version: release.name.unwrap_or_else(|| release.tag_name.clone()),
         },
     };
+    Ok(Source {
+        build,
+        asset,
+        url: format!("{base}/{asset}"),
+        sha256: sha256.to_string(),
+    })
+}
+
+async fn download(
+    http: &reqwest::Client,
+    url: &str,
+    progress: &(dyn Fn(&str, usize, usize) + Send + Sync),
+) -> Result<Vec<u8>, AppError> {
+    let mut response = get(http, url).await?;
+    let total = response.content_length().unwrap_or_default() / MEGABYTE;
+    let mut bytes = Vec::new();
+    while let Some(chunk) = response.chunk().await? {
+        bytes.extend_from_slice(&chunk);
+        let done = bytes.len() as u64 / MEGABYTE;
+        progress("horizon-download", done as usize, total as usize);
+    }
+    Ok(bytes)
+}
+
+/// Hashing and unpacking take a while, so call this on a blocking thread.
+fn verify_and_unpack(bytes: &[u8], source: &Source, target: &Path) -> Result<(), AppError> {
+    // A cancelled start leaves its thread running; the next one must wait for it.
+    static UNPACKING: Mutex<()> = Mutex::new(());
+    let _unpacking = UNPACKING.lock().unwrap_or_else(PoisonError::into_inner);
+    if target.is_dir() {
+        return Ok(());
+    }
+    if !hex::encode(Sha256::digest(bytes)).eq_ignore_ascii_case(&source.sha256) {
+        return Err(AppError::Invalid(format!(
+            "The download of {} does not match Horizon's checksum. Try again.",
+            source.asset
+        )));
+    }
+    unpack_into(bytes, target)
+}
+
+/// Downloads the newest release of `channel`, verifies and unpacks it, and removes older ones.
+///
+/// shortcut: checks SHA256SUMS over HTTPS but not its Ed25519 signature; verify that too if
+/// Horizon ever serves downloads from somewhere other than its GitHub releases.
+pub async fn install_latest(
+    paths: &Paths,
+    channel: Channel,
+    progress: &(dyn Fn(&str, usize, usize) + Send + Sync),
+) -> Result<Build, AppError> {
+    let http = crate::http::https_only_client()?;
+    progress("horizon-download", 0, 0);
+    let source = find_latest(&http, channel).await?;
+    let build = source.build.clone();
     let target = folder(paths, &build)?;
     if !target.is_dir() {
-        let mut response = get(http, &format!("{base}/{asset}")).await?;
-        let total = response.content_length().unwrap_or_default() / MEGABYTE;
-        let mut bytes = Vec::new();
-        while let Some(chunk) = response.chunk().await? {
-            bytes.extend_from_slice(&chunk);
-            let done = bytes.len() as u64 / MEGABYTE;
-            progress("horizon-download", done as usize, total as usize);
-        }
-        if !hex::encode(Sha256::digest(&bytes)).eq_ignore_ascii_case(expected) {
-            return Err(AppError::Invalid(format!(
-                "The download of {asset} does not match Horizon's checksum. Try again."
-            )));
-        }
+        let bytes = download(&http, &source.url, progress).await?;
         progress("horizon-unpack", 0, 0);
-        unpack_into(&bytes, &target)?;
+        tauri::async_runtime::spawn_blocking(move || verify_and_unpack(&bytes, &source, &target))
+            .await
+            .map_err(|error| {
+                AppError::Invalid(format!("Unpacking Horizon failed: {error}. Try again."))
+            })??;
     }
     remember(paths, channel, &build)?;
     Ok(build)
 }
 
+/// `name` plus a suffix. `with_extension` would cut `launcher@0.2.110` at its last dot.
+fn sibling(path: &Path, suffix: &str) -> PathBuf {
+    let mut name = path.as_os_str().to_owned();
+    name.push(suffix);
+    name.into()
+}
+
 /// Unpacks into a temporary folder first, so a half-unpacked build is never used.
 fn unpack_into(archive: &[u8], target: &Path) -> Result<(), AppError> {
-    let temporary = target.with_extension("part");
+    let temporary = sibling(target, ".part");
     if temporary.exists() {
         fs::remove_dir_all(&temporary)?;
     }
@@ -238,10 +291,18 @@ fn remember(paths: &Paths, channel: Channel, build: &Build) -> Result<(), AppErr
     let old = installed.slot(channel).replace(build.clone());
     write_json(&paths.horizon_dir().join(INSTALLED_FILE), &installed)?;
     if let Some(old) = old.filter(|old| old.folder != build.folder) {
-        // Fails while that build is still running; only disk space is lost then.
-        let _ = fs::remove_dir_all(folder(paths, &old)?);
+        remove_unused(&folder(paths, &old)?);
     }
     Ok(())
+}
+
+/// Renaming fails while a program in the folder runs (Windows), so nothing is half deleted.
+/// Only disk space is lost then.
+fn remove_unused(old: &Path) {
+    let doomed = sibling(old, ".old");
+    if fs::rename(old, &doomed).is_ok() {
+        let _ = fs::remove_dir_all(doomed);
+    }
 }
 
 #[cfg(test)]
@@ -254,6 +315,12 @@ mod tests {
         let list = format!("{}  a.zip.old\n{hash} *a.zip\n", "b".repeat(64));
         assert_eq!(listed_hash(&list, "a.zip"), Some(hash.as_str()));
         assert_eq!(listed_hash(&list, "b.zip"), None);
+        assert_eq!(
+            listed_hash(&format!("{} *a.zip", "x".repeat(64)), "a.zip"),
+            None
+        );
+        let part = sibling(Path::new("launcher@0.2.110"), ".part");
+        assert_eq!(part, Path::new("launcher@0.2.110.part"));
     }
 
     #[cfg(windows)]

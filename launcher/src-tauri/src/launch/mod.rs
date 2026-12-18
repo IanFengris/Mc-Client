@@ -7,6 +7,7 @@ mod java;
 pub mod log_parser;
 pub mod process;
 mod rules;
+mod tree;
 mod version;
 
 use std::collections::HashMap;

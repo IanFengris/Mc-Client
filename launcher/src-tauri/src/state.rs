@@ -17,6 +17,8 @@ pub struct AppState {
     running: Mutex<HashMap<String, Running>>,
     /// Held while shared files are downloaded.
     pub install: tokio::sync::Mutex<()>,
+    /// Held while Horizon is downloaded, prepared or updated.
+    pub horizon: tokio::sync::Mutex<()>,
     paths: Mutex<Paths>,
     pub http: reqwest::Client,
     /// Raised to cancel a running Microsoft login.
@@ -28,6 +30,7 @@ impl AppState {
         Ok(Self {
             running: Mutex::default(),
             install: tokio::sync::Mutex::default(),
+            horizon: tokio::sync::Mutex::default(),
             paths: Mutex::new(Paths::from_system()?),
             http: crate::http::client()?,
             login_attempt: AtomicU64::new(0),

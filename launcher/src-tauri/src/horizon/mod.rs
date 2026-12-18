@@ -42,6 +42,8 @@ pub struct Context<'a> {
     pub instance: &'a Instance,
     pub accounts: &'a AccountList,
     pub account: Option<&'a Account>,
+    /// Held only while the files shared with Java instances are written.
+    pub install: &'a tokio::sync::Mutex<()>,
     /// Receives what is being done, and how far it is.
     pub progress: &'a (dyn Fn(&str, usize, usize) + Send + Sync),
     /// Receives the output of Horizon's preparer.
@@ -62,9 +64,7 @@ pub async fn prepare(context: Context<'_>) -> Result<Start, AppError> {
     let channel = channel_for(context.account);
     let build = match release::installed(context.paths, channel)? {
         Some(build) => build,
-        None => {
-            release::install_latest(context.http, context.paths, channel, context.progress).await?
-        }
+        None => release::install_latest(context.paths, channel, context.progress).await?,
     };
     let game_dir = instance::dir(context.paths, &context.instance.id)?.join("minecraft");
     std::fs::create_dir_all(&game_dir)?;

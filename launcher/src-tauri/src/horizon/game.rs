@@ -3,7 +3,7 @@
 use std::path::{Path, PathBuf};
 
 use super::release::{self, Build};
-use super::{Context, Start};
+use super::{Context, Start, MINECRAFT_VERSION};
 use crate::auth::{session, Account};
 use crate::error::AppError;
 use crate::http::Download;
@@ -17,9 +17,37 @@ const ARCHIVE_ROOT: &str = if cfg!(windows) {
 } else {
     "horizon-linux-x86_64"
 };
+const PREPARE_LOG: &str = "horizon-prepare.log";
 const SUFFIX: &str = if cfg!(windows) { ".exe" } else { "" };
 const DEFAULT_WIDTH: u32 = 854;
 const DEFAULT_HEIGHT: u32 = 480;
+
+#[derive(serde::Deserialize)]
+struct LaunchApi {
+    /// The Minecraft version this build needs.
+    minecraft: String,
+}
+
+/// Refuses a build that moved on to another Minecraft version.
+fn check_version(launch_api: &[u8]) -> Result<(), AppError> {
+    let api: LaunchApi = serde_json::from_slice(launch_api)?;
+    if api.minecraft != MINECRAFT_VERSION {
+        return Err(AppError::Invalid(format!(
+            "This Horizon build needs Minecraft {}, but McClient supports {MINECRAFT_VERSION}. \
+             Update McClient.",
+            api.minecraft
+        )));
+    }
+    Ok(())
+}
+
+/// The vanilla files the preparer reads.
+struct Inputs {
+    java_home: PathBuf,
+    version_json: PathBuf,
+    client_jar: PathBuf,
+    server_jar: PathBuf,
+}
 
 /// The files of one Horizon build and the resources prepared for it.
 struct Game {
@@ -63,23 +91,44 @@ impl Game {
         command
     }
 
-    /// Whether the resources are complete and current for this build.
-    async fn is_prepared(&self) -> Result<bool, AppError> {
+    /// Runs the preparer for a short answer.
+    async fn ask_preparer(&self, args: &[&str]) -> Result<std::process::Output, AppError> {
         let mut command = tokio::process::Command::new(&self.preparer);
-        command.arg("--check").arg("--output").arg(&self.resources);
+        command.args(args);
         #[cfg(windows)]
         command.creation_flags(process::CREATE_NO_WINDOW);
-        Ok(command.output().await?.status.success())
+        Ok(command.output().await?)
+    }
+
+    /// Whether the resources are complete and current for this build.
+    async fn is_prepared(&self) -> Result<bool, AppError> {
+        let resources = self.resources.display().to_string();
+        let check = self
+            .ask_preparer(&["--check", "--output", &resources])
+            .await?;
+        Ok(check.status.success())
+    }
+
+    fn prepare_command(&self, inputs: &Inputs, paths: &Paths) -> Vec<String> {
+        let mut command = vec![self.preparer.display().to_string()];
+        command.extend(["--prepare".into(), "--complete".into()]);
+        for (option, path) in [
+            ("--server-jar", &inputs.server_jar),
+            ("--version-json", &inputs.version_json),
+            ("--client-jar", &inputs.client_jar),
+            ("--libraries-dir", &paths.libraries_dir()),
+            ("--assets-dir", &paths.assets_dir()),
+            ("--java-home", &inputs.java_home),
+            ("--output", &self.resources),
+        ] {
+            command.extend([option.to_string(), path.display().to_string()]);
+        }
+        command
     }
 }
 
-/// Builds Horizon's resources from the vanilla files, which are installed first.
-async fn build_resources(
-    context: &Context<'_>,
-    account: &Account,
-    game: &Game,
-    game_dir: &Path,
-) -> Result<(), AppError> {
+/// Installs vanilla like a Java instance would, plus the server jar.
+async fn install_vanilla(context: &Context<'_>, account: &Account) -> Result<Inputs, AppError> {
     // Default options, so no custom Java or start command changes what is installed.
     let vanilla = Instance {
         options: Options::default(),
@@ -93,14 +142,15 @@ async fn build_resources(
         progress: context.progress,
     };
     let session = session::create(context.http, context.accounts, account).await?;
+    let _installing = context.install.lock().await;
     let installed = job.prepare(context.settings, &session).await?;
     // The start command begins with `<java home>/bin/java`.
     let java_home = installed
         .command
         .first()
         .and_then(|java| Path::new(java).parent()?.parent())
-        .ok_or_else(|| AppError::Invalid("Java was not found. Try again.".into()))?;
-
+        .ok_or_else(|| AppError::Invalid("Java was not found. Try again.".into()))?
+        .to_path_buf();
     let (version_json, client_jar, server) = job.horizon_inputs()?;
     let server_jar = client_jar.with_file_name(format!("{}-server.jar", vanilla.mc_version));
     let download = Download {
@@ -110,32 +160,34 @@ async fn build_resources(
         size: server.size,
     };
     crate::http::download_all(context.http, vec![download], |_, _| {}).await?;
+    Ok(Inputs {
+        java_home,
+        version_json,
+        client_jar,
+        server_jar,
+    })
+}
 
-    let mut command = vec![game.preparer.display().to_string()];
-    command.extend(["--prepare".into(), "--complete".into()]);
-    for (option, path) in [
-        ("--server-jar", server_jar.as_path()),
-        ("--version-json", &version_json),
-        ("--client-jar", &client_jar),
-        ("--libraries-dir", &context.paths.libraries_dir()),
-        ("--assets-dir", &context.paths.assets_dir()),
-        ("--java-home", java_home),
-        ("--output", &game.resources),
-    ] {
-        command.extend([option.to_string(), path.display().to_string()]);
-    }
+/// Lets the preparer turn the vanilla files into Horizon's resources.
+async fn build_resources(
+    context: &Context<'_>,
+    game: &Game,
+    inputs: &Inputs,
+    game_dir: &Path,
+) -> Result<(), AppError> {
     (context.progress)("horizon-prepare", 0, 0);
-    // Cancelling drops this future, which also ends the preparer.
+    // Cancelling drops this future, which also ends the preparer and its Java processes.
     let (_keep, mut never) = tokio::sync::oneshot::channel();
     let extras = process::Extras {
         wrapper: None,
         env: &Default::default(),
         secret: "",
         stdin: None,
+        log_name: PREPARE_LOG,
         kill_on_drop: true,
     };
     let prepared = Prepared {
-        command,
+        command: game.prepare_command(inputs, context.paths),
         game_dir: game_dir.to_path_buf(),
     };
     let code = process::run(prepared, extras, &mut never, context.on_lines).await?;
@@ -154,8 +206,10 @@ pub async fn prepare(
     game_dir: PathBuf,
 ) -> Result<Start, AppError> {
     let game = Game::new(context.paths, build)?;
+    check_version(&game.ask_preparer(&["--launch-api"]).await?.stdout)?;
     if !game.is_prepared().await? {
-        build_resources(context, account, &game, &game_dir).await?;
+        let inputs = install_vanilla(context, account).await?;
+        build_resources(context, &game, &inputs, &game_dir).await?;
     }
     let session = session::create(context.http, context.accounts, account).await?;
     let stdin = serde_json::json!({
@@ -178,6 +232,12 @@ pub async fn prepare(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_build_for_another_minecraft_version_is_refused() {
+        assert!(check_version(br#"{"minecraft":"26.3","java_major":25}"#).is_ok());
+        assert!(check_version(br#"{"minecraft":"26.4"}"#).is_err());
+    }
 
     #[test]
     fn the_client_gets_the_instance_folder_and_reads_the_session_from_stdin() {
