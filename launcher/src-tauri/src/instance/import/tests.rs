@@ -107,3 +107,33 @@ fn unknown_loaders_are_refused() {
     let found = loader_from([("neoforge".into(), "1".into())]);
     assert_eq!(found.unwrap_err().to_string(), "Unsupported mod loader");
 }
+
+#[test]
+fn a_prism_export_is_read() {
+    use std::io::Write;
+    let paths = temp_paths("prism");
+    fs::create_dir_all(paths.root()).unwrap();
+    let file = paths.root().join("prism.zip");
+    let mut zip = zip::ZipWriter::new(fs::File::create(&file).unwrap());
+    let pack = r#"{"components":[{"uid":"org.lwjgl3","version":"3"},
+        {"uid":"net.minecraft","version":"1.20.1"},
+        {"uid":"net.minecraftforge","version":"47.2.0"}]}"#;
+    for (name, text) in [
+        ("Pack/mmc-pack.json", pack),
+        ("Pack/instance.cfg", "name=My pack\n"),
+        ("Pack/.minecraft/options.txt", "x"),
+    ] {
+        zip.start_file(name, zip::write::SimpleFileOptions::default())
+            .unwrap();
+        zip.write_all(text.as_bytes()).unwrap();
+    }
+    zip.finish().unwrap();
+
+    let plan = read_plan(&mut Archive::open(&file).unwrap()).unwrap();
+    assert_eq!(
+        (plan.name.as_str(), plan.mc_version.as_str()),
+        ("My pack", "1.20.1")
+    );
+    assert_eq!(plan.loader, Some((LoaderKind::Forge, "47.2.0".into())));
+    assert_eq!(plan.folders[0], "Pack/.minecraft/");
+}
