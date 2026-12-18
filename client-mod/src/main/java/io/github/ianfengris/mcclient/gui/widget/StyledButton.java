@@ -30,9 +30,9 @@ public final class StyledButton extends StyledWidget {
     @Override
     void draw(Canvas canvas, Theme theme, float highlight) {
         if (primary && active) {
-            int accent = Theme.mix(theme.accent(), theme.accentText(), highlight * BRIGHTEN);
+            int accent = Theme.mix(theme.accent(), Theme.WHITE, highlight * BRIGHTEN);
             canvas.gradient(getX(), getY(), width, height,
-                    Theme.mix(accent, theme.accentText(), 0.25f), Theme.mix(accent, theme.background(), 0.25f));
+                    Theme.mix(accent, Theme.WHITE, 0.25f), Theme.mix(accent, theme.background(), 0.25f));
         } else {
             canvas.rounded(getX(), getY(), width, height, Theme.mix(theme.card(), theme.cardHover(), highlight));
             canvas.outline(getX(), getY(), width, height, Theme.alpha(theme.hi(), 0x40));

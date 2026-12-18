@@ -29,7 +29,7 @@ public final class ToggleSwitch extends StyledWidget {
     void draw(Canvas canvas, Theme theme, float highlight) {
         float position = slide.update(on);
         int off = Theme.mix(theme.background(), theme.muted(), 0.25f + 0.15f * highlight);
-        int lit = Theme.mix(theme.accent(), theme.accentText(), 0.15f * highlight);
+        int lit = Theme.mix(theme.accent(), Theme.WHITE, 0.15f * highlight);
         canvas.rounded(getX(), getY(), width, height, Theme.mix(off, lit, position));
         drawFocus(canvas, theme);
         int knobX = getX() + 2 + Math.round(position * (width - KNOB - 4));

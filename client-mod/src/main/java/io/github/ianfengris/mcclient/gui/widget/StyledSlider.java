@@ -3,6 +3,8 @@ package io.github.ianfengris.mcclient.gui.widget;
 import com.mojang.blaze3d.platform.InputConstants;
 import io.github.ianfengris.mcclient.gui.theme.Theme;
 import io.github.ianfengris.mcclient.setting.NumberSetting;
+import net.minecraft.client.gui.narration.NarratedElementType;
+import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.network.chat.Component;
 
 /** A number setting as a track with a knob and the value beside it. Arrow keys move it one step. */
@@ -38,7 +40,10 @@ public final class StyledSlider extends StyledWidget {
 
     @Override
     void pressAt(double mouseX) {
-        dragTo(mouseX);
+        // The value text is not part of the track; a click there must not jump to the maximum.
+        if (mouseX < getX() + trackWidth()) {
+            dragTo(mouseX);
+        }
     }
 
     @Override
@@ -56,6 +61,14 @@ public final class StyledSlider extends StyledWidget {
         setting.set(setting.value + (key == InputConstants.KEY_LEFT ? -setting.step : setting.step));
         updateText();
         return true;
+    }
+
+    @Override
+    protected void updateWidgetNarration(NarrationElementOutput output) {
+        output.add(NarratedElementType.TITLE, Component.translatable("gui.narrate.slider", getMessage()));
+        if (active) {
+            output.add(NarratedElementType.USAGE, Component.translatable("narration.slider.usage.focused"));
+        }
     }
 
     private int trackWidth() {

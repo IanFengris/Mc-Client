@@ -54,7 +54,7 @@ public abstract class StyledWidget extends AbstractWidget {
 
     /** The ring that shows which widget the keyboard is on. */
     void drawFocus(Canvas canvas, Theme theme) {
-        if (isFocused()) {
+        if (isFocused() && active) {
             canvas.outline(getX() - 1, getY() - 1, width + 2, height + 2, theme.hi());
         }
     }

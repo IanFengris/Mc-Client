@@ -10,6 +10,7 @@ import io.github.ianfengris.mcclient.module.Module;
 import io.github.ianfengris.mcclient.module.Modules;
 import java.util.ArrayList;
 import java.util.List;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 
@@ -49,15 +50,19 @@ public final class ModuleGridScreen extends ModScreen {
     }
 
     private void addCard(Module module, int x, int y, int cardWidth) {
-        cards.add(new ModuleCard(module, x, y, cardWidth, CONTROLS_WIDTH));
+        ModuleCard card = new ModuleCard(module, x, y, cardWidth, CONTROLS_WIDTH);
+        cards.add(card);
         int right = x + cardWidth - 6;
         if (!module.settings.isEmpty()) {
             Component description = Component.translatable("mcclient.menu.settings", module.name());
             addRenderableWidget(StyledButton.icon(right - CONTROLS_WIDTH, y + 5, GEAR_SIZE, "⚙", description,
                     () -> Platform.setScreen(new ModuleSettingsScreen(module, this))));
         }
-        addRenderableWidget(new ToggleSwitch(right - ToggleSwitch.WIDTH, y + 6, module.name(), module.enabled,
-                on -> module.enabled = on));
+        ToggleSwitch toggle = addRenderableWidget(new ToggleSwitch(right - ToggleSwitch.WIDTH, y + 6, module.name(),
+                module.enabled, on -> module.enabled = on));
+        if (card.isCut()) {
+            toggle.setTooltip(Tooltip.create(module.description()));
+        }
     }
 
     @Override

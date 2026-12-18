@@ -19,6 +19,10 @@ public record Theme(int background, int surface, int card, int cardHover, int te
     private static final Logger LOGGER = LoggerFactory.getLogger("mcclient");
     private static final String FILE_NAME = "mcclient-theme.json";
     private static final int OPAQUE = 0xFF000000;
+    public static final int WHITE = 0xFFFFFFFF;
+    /** Accents brighter than this (0 to 255) get dark text. */
+    private static final int LIGHT_ACCENT = 160;
+    private static final int DARK_TEXT = 0x0D1F3C;
     private static final Theme NIGHT = from(new JsonObject());
     private static Theme current = NIGHT;
 
@@ -59,6 +63,7 @@ public record Theme(int background, int surface, int card, int cardHover, int te
     }
 
     private static Theme from(JsonObject colors) {
+        int accent = color(colors, "accent", 0x4AA8EC);
         return new Theme(
                 color(colors, "background", 0x07142D),
                 color(colors, "surface", 0x0D2147),
@@ -66,10 +71,16 @@ public record Theme(int background, int surface, int card, int cardHover, int te
                 color(colors, "card-hover", 0x1E4078),
                 color(colors, "text", 0xE6F3FF),
                 color(colors, "muted", 0x8FB3D9),
-                color(colors, "accent", 0x4AA8EC),
-                color(colors, "accent-text", 0xFFFFFF),
+                accent,
+                color(colors, "accent-text", readableOn(accent)),
                 color(colors, "hi", 0x8FD8FF),
                 color(colors, "danger", 0xFF6B7A));
+    }
+
+    /** White or dark text, whichever is easier to read on this colour. */
+    private static int readableOn(int color) {
+        int brightness = (299 * (color >> 16 & 0xFF) + 587 * (color >> 8 & 0xFF) + 114 * (color & 0xFF)) / 1000;
+        return brightness > LIGHT_ACCENT ? DARK_TEXT : WHITE & 0xFFFFFF;
     }
 
     /** Reads {@code "#rrggbb"}; anything else gives the fallback. */

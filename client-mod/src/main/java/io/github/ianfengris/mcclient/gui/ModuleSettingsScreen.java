@@ -47,15 +47,16 @@ final class ModuleSettingsScreen extends ModScreen {
         labels.clear();
         for (int i = 0; i < module.settings.size(); i++) {
             int x = panelX + PADDING + i % columns * (columnWidth + COLUMN_GAP);
-            addRow(module.settings.get(i), x, panelY + HEADER + i / columns * ROW, columnWidth);
+            // Two columns leave less room, so the labels get a bit more of it.
+            int controlWidth = Math.min(MAX_CONTROL_WIDTH, columns == 1 ? columnWidth / 2 : columnWidth * 9 / 20);
+            addRow(module.settings.get(i), x, panelY + HEADER + i / columns * ROW, columnWidth, controlWidth);
         }
         addFooter();
     }
 
-    private void addRow(Setting setting, int x, int y, int columnWidth) {
+    private void addRow(Setting setting, int x, int y, int columnWidth, int controlWidth) {
         Component name = setting.name(module.id);
         int right = x + columnWidth;
-        int controlWidth = Math.min(MAX_CONTROL_WIDTH, columnWidth / 2);
         int used = setting instanceof BoolSetting ? ToggleSwitch.WIDTH : controlWidth;
         labels.add(new Label(Canvas.fit(name, columnWidth - used - 4), x, y + 6));
         if (setting instanceof BoolSetting toggle) {

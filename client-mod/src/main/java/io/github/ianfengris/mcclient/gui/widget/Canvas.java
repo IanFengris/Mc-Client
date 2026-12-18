@@ -51,28 +51,44 @@ public final class Canvas {
     /** A rounded rectangle that fades from {@code top} to {@code bottom}. */
     public void gradient(int x, int y, int width, int height, int top, int bottom) {
         int corner = corner(width, height);
-        for (int row = 0; row < height; row++) {
+        // Only the rounded rows are drawn one by one; everything between them is a single rectangle.
+        for (int row = 0; row < corner; row++) {
             int inset = inset(row, height, corner);
-            int color = top == bottom ? top : Theme.mix(top, bottom, row / (float) (height - 1));
-            fill(x + inset, y + row, width - 2 * inset, 1, color);
+            fill(x + inset, y + row, width - 2 * inset, 1, shade(top, bottom, row, height));
+            int mirrored = height - 1 - row;
+            fill(x + inset, y + mirrored, width - 2 * inset, 1, shade(top, bottom, mirrored, height));
+        }
+        if (top == bottom) {
+            fill(x, y + corner, width, height - 2 * corner, top);
+        } else {
+            graphics.fillGradient(x, y + corner, x + width, y + height - corner,
+                    shade(top, bottom, corner, height), shade(top, bottom, height - corner, height));
         }
     }
 
     /** The one pixel border of {@link #rounded}, without painting the inside. */
     public void outline(int x, int y, int width, int height, int color) {
         int corner = corner(width, height);
-        for (int row = 0; row < height; row++) {
-            int inset = inset(row, height, corner);
-            if (row == 0 || row == height - 1) {
-                fill(x + inset, y + row, width - 2 * inset, 1, color);
-                continue;
-            }
+        int edge = inset(0, height, corner);
+        fill(x + edge, y, width - 2 * edge, 1, color);
+        fill(x + edge, y + height - 1, width - 2 * edge, 1, color);
+        for (int row = 1; row < corner; row++) {
             // Reaches to where the row nearer the edge begins, so the corner has no holes.
-            int nearer = Math.max(inset(row - 1, height, corner), inset(row + 1, height, corner));
-            int thickness = Math.max(1, nearer - inset);
+            int inset = inset(row, height, corner);
+            int thickness = Math.max(1, inset(row - 1, height, corner) - inset);
+            int right = x + width - inset - thickness;
             fill(x + inset, y + row, thickness, 1, color);
-            fill(x + width - inset - thickness, y + row, thickness, 1, color);
+            fill(right, y + row, thickness, 1, color);
+            fill(x + inset, y + height - 1 - row, thickness, 1, color);
+            fill(right, y + height - 1 - row, thickness, 1, color);
         }
+        int side = Math.max(1, corner);
+        fill(x, y + side, 1, height - 2 * side, color);
+        fill(x + width - 1, y + side, 1, height - 2 * side, color);
+    }
+
+    private static int shade(int top, int bottom, int row, int height) {
+        return top == bottom ? top : Theme.mix(top, bottom, row / (float) (height - 1));
     }
 
     /** One line of text without a shadow. */
