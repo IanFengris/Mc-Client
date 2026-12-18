@@ -41,7 +41,11 @@
     } catch {
       failed = true;
     }
-    return () => viewer?.dispose();
+    return () => {
+      viewer?.dispose();
+      // dispose() keeps the WebGL context, and the browser only allows a few.
+      viewer?.renderer.forceContextLoss();
+    };
   });
 
   $effect(() => {

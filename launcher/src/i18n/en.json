@@ -172,6 +172,7 @@
   "skins.apply": "Apply",
   "skins.applying": "Applying…",
   "skins.applied": "Applied",
+  "skins.confirmReset": "Replace your current skin with the default one?",
   "skins.reset": "Reset to default skin",
   "skins.pick": "Choose a skin to preview it.",
   "skins.preview": "3D preview of the skin",

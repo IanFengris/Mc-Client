@@ -4,6 +4,7 @@
   import type { SkinVariant } from '../../lib/types';
   import Button from '../ui/Button.svelte';
   import Card from '../ui/Card.svelte';
+  import ConfirmDialog from '../ui/ConfirmDialog.svelte';
   import EmptyState from '../ui/EmptyState.svelte';
   import Tabs from '../ui/Tabs.svelte';
   import CapePicker from './CapePicker.svelte';
@@ -24,6 +25,8 @@
   const applying = $derived(library.applyingId !== null);
   const worn = $derived(!!selected && isWorn(selected));
   const label = $derived(applying ? 'skins.applying' : worn ? 'skins.applied' : 'skins.apply');
+
+  let confirmingReset = $state(false);
 
   function setVariant(variant: string) {
     if (selected) updateSkin(selected.id, selected.name, variant as SkinVariant);
@@ -61,7 +64,7 @@
       {t(label)}
     </Button>
     {#if microsoftAccount()}
-      <Button variant="ghost" onclick={resetSkin}>{t('skins.reset')}</Button>
+      <Button variant="ghost" onclick={() => (confirmingReset = true)}>{t('skins.reset')}</Button>
     {/if}
   </Card>
 
@@ -82,6 +85,15 @@
     <CapePicker />
   {/if}
 </div>
+
+<ConfirmDialog
+  bind:open={confirmingReset}
+  title={t('skins.reset')}
+  message={t('skins.confirmReset')}
+  confirmLabel={t('skins.reset')}
+  danger
+  onconfirm={resetSkin}
+/>
 
 <style>
   .rail {

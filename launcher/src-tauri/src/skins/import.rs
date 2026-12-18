@@ -11,6 +11,7 @@ use serde_json::Value;
 
 use super::{data_url, validate, Variant, MAX_SKIN_BYTES};
 use crate::error::AppError;
+use crate::http::https_only_client;
 
 const NAME_URL: &str = "https://api.mojang.com/users/profiles/minecraft/";
 const SESSION_URL: &str = "https://sessionserver.mojang.com/session/minecraft/profile/";
@@ -38,7 +39,7 @@ fn draft(name: &str, variant: Option<Variant>, png: &[u8]) -> Result<Draft, AppE
 pub async fn load(http: &Client, input: &str) -> Result<Draft, AppError> {
     let input = input.trim();
     if input.starts_with("https://") {
-        let png = download(http, input).await?;
+        let png = download(input).await?;
         return draft(&url_name(input), None, &png);
     }
     if Path::new(input).is_absolute() {
@@ -73,13 +74,9 @@ fn from_file(path: &Path) -> Result<Draft, AppError> {
 }
 
 /// Downloads an image over https and stops as soon as it is too large to be a skin.
-pub async fn download(http: &Client, url: &str) -> Result<Vec<u8>, AppError> {
+pub async fn download(url: &str) -> Result<Vec<u8>, AppError> {
+    let http = https_only_client()?;
     let mut response = http.get(url).send().await?.error_for_status()?;
-    if response.url().scheme() != "https" {
-        return Err(AppError::Invalid(
-            "That address leads to an unsafe (not https) page. Use another one.".into(),
-        ));
-    }
     let mut bytes = Vec::new();
     while let Some(chunk) = response.chunk().await? {
         bytes.extend_from_slice(&chunk);
@@ -115,7 +112,7 @@ async fn from_player(http: &Client, name: &str) -> Result<Draft, AppError> {
             "{name} uses a default skin, there is nothing to copy."
         ))
     })?;
-    let png = download(http, &url).await?;
+    let png = download(&url).await?;
     let real_name = profile["name"].as_str().unwrap_or(name);
     draft(real_name, Some(variant), &png)
 }

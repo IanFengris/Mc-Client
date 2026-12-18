@@ -1,7 +1,17 @@
 //! What the game needs to know about the player.
 
+use tokio::sync::{Mutex, MutexGuard};
+
 use super::{microsoft, store, Account, AccountKind, AccountList};
 use crate::error::AppError;
+
+/// Refresh tokens rotate, so only one caller may read, use and replace one at a time.
+static TOKENS: Mutex<()> = Mutex::const_new(());
+
+/// Hold this while changing stored logins, so a running refresh cannot overwrite the change.
+pub async fn lock_tokens() -> MutexGuard<'static, ()> {
+    TOKENS.lock().await
+}
 
 pub struct Session {
     pub name: String,
@@ -52,6 +62,7 @@ pub async fn access_token(http: &reqwest::Client, account: &Account) -> Result<S
             "Skins need a Microsoft account. Sign in with one in the account switcher.".into(),
         ));
     }
+    let _tokens = lock_tokens().await;
     let refresh_token = store::load(&account.id)?;
     let (access_token, new_refresh) = microsoft::refresh(http, &refresh_token).await?;
     store::save(&account.id, &new_refresh)?;

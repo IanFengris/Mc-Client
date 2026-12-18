@@ -69,6 +69,9 @@ async fn send(request: RequestBuilder) -> Result<reqwest::Response, AppError> {
             "Mojang gets too many requests. Wait a minute and try again.".into(),
         ));
     }
+    if status == StatusCode::UNAUTHORIZED {
+        return Err(AppError::Unauthorized);
+    }
     if !status.is_success() {
         return Err(AppError::Invalid(format!(
             "Minecraft services rejected the request ({status}). Try again, or sign in again."

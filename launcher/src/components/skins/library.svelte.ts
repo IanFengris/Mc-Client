@@ -108,7 +108,9 @@ export async function resetSkin() {
 export async function selectCape(capeId: string | null) {
   const account = microsoftAccount();
   if (!account) return;
-  if (await report(() => api.selectCape(account.id, capeId), 'skins.capeChanged')) {
+  const changed = await report(() => api.selectCape(account.id, capeId), 'skins.capeChanged');
+  // The list may belong to another account by now.
+  if (changed && microsoftAccount()?.id === account.id) {
     for (const cape of library.capes) cape.active = cape.id === capeId;
   }
 }

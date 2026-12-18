@@ -48,6 +48,8 @@ export async function detectVariant(skin: string): Promise<SkinVariant> {
     return viewer.playerObject.skin.modelType === 'slim' ? 'slim' : 'classic';
   } finally {
     viewer.dispose();
+    // dispose() keeps the WebGL context, and the browser only allows a few.
+    viewer.renderer.forceContextLoss();
   }
 }
 

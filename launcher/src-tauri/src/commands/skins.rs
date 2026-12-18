@@ -54,9 +54,21 @@ async fn token(state: &AppState, account_id: &str) -> Result<String, AppError> {
     Ok(token)
 }
 
+/// Drops the cached token, after account changes or when Mojang no longer accepts it.
+pub async fn forget_token() {
+    *TOKEN.lock().await = None;
+}
+
+async fn checked<T>(result: Result<T, AppError>) -> Result<T, AppError> {
+    if matches!(result, Err(AppError::Unauthorized)) {
+        forget_token().await;
+    }
+    result
+}
+
 async fn profile(state: &AppState, account_id: &str) -> Result<Profile, AppError> {
     let token = token(state, account_id).await?;
-    mojang::profile(&state.http, &token).await
+    checked(mojang::profile(&state.http, &token).await).await
 }
 
 #[tauri::command]
@@ -111,7 +123,7 @@ pub async fn skin_current(
         return Ok(None);
     };
     let url = import::force_https(&skin.url);
-    let png = import::download(&state.http, &url).await?;
+    let png = import::download(&url).await?;
     let skin_id = skins::find_worn(&state.paths(), &url, &png)?;
     Ok(Some(CurrentSkin {
         image: skins::data_url(&png),
@@ -133,7 +145,8 @@ pub async fn skin_apply(
         (entry, skins::read_image(&paths, &skin_id)?)
     };
     let token = token(&state, &account_id).await?;
-    let profile = mojang::upload(&state.http, &token, entry.variant, png).await?;
+    let upload = mojang::upload(&state.http, &token, entry.variant, png).await;
+    let profile = checked(upload).await?;
     if let Some(skin) = profile.active_skin() {
         let url = import::force_https(&skin.url);
         skins::set_texture_url(&state.paths(), &skin_id, url)?;
@@ -144,7 +157,7 @@ pub async fn skin_apply(
 #[tauri::command]
 pub async fn skin_reset(state: State<'_, AppState>, account_id: String) -> Result<(), AppError> {
     let token = token(&state, &account_id).await?;
-    mojang::reset(&state.http, &token).await
+    checked(mojang::reset(&state.http, &token).await).await
 }
 
 #[tauri::command]
@@ -155,7 +168,7 @@ pub async fn capes_list(
     let mut capes = Vec::new();
     for cape in profile(&state, &account_id).await?.capes {
         let url = import::force_https(&cape.url);
-        let png = import::download(&state.http, &url).await?;
+        let png = import::download(&url).await?;
         capes.push(Cape {
             active: cape.is_active(),
             image: skins::data_url(&png),
@@ -173,5 +186,5 @@ pub async fn cape_select(
     cape_id: Option<String>,
 ) -> Result<(), AppError> {
     let token = token(&state, &account_id).await?;
-    mojang::select_cape(&state.http, &token, cape_id.as_deref()).await
+    checked(mojang::select_cape(&state.http, &token, cape_id.as_deref()).await).await
 }

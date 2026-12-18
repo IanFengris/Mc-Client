@@ -16,13 +16,21 @@ const PARALLEL_DOWNLOADS: usize = 16;
 const ATTEMPTS: u32 = 3;
 
 pub fn client() -> Result<reqwest::Client, AppError> {
+    Ok(builder().build()?)
+}
+
+/// For addresses the user or a server chose: refuses plain `http`, also after redirects.
+pub fn https_only_client() -> Result<reqwest::Client, AppError> {
+    Ok(builder().https_only(true).build()?)
+}
+
+fn builder() -> reqwest::ClientBuilder {
     let user_agent = format!("{APP_NAME}/{}", env!("CARGO_PKG_VERSION"));
-    Ok(reqwest::Client::builder()
+    reqwest::Client::builder()
         .user_agent(user_agent)
         // No total timeout: large files on slow connections must be able to finish.
         .connect_timeout(TIMEOUT)
         .read_timeout(TIMEOUT)
-        .build()?)
 }
 
 /// Downloads text and keeps it in `cache_dir` for an hour. Offline, the old copy is used.
