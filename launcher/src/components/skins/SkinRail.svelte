@@ -93,6 +93,13 @@
     width: 260px;
     flex-shrink: 0;
     align-self: flex-start;
+    max-height: calc(100vh - 3rem);
+    overflow-y: auto;
+  }
+
+  /* Without this the cards shrink instead of the rail scrolling. */
+  .rail > :global(*) {
+    flex-shrink: 0;
   }
 
   .stage {

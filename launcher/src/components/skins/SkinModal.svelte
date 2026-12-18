@@ -61,18 +61,20 @@
     <SkinSource {busy} onload={load} />
   {/if}
   {#if image}
-    <div class="mt-3 flex flex-col items-center gap-3">
-      <SkinViewer {image} variant={variant as SkinVariant} width={160} height={220} />
-      <Tabs
-        label={t('skins.model')}
-        tabs={[
-          { id: 'classic', label: t('skins.classic') },
-          { id: 'slim', label: t('skins.slim') },
-        ]}
-        bind:selected={variant}
-      />
-      <div class="w-full">
-        <TextField label={t('skins.name')} maxlength={64} bind:value={name} />
+    <div class="mt-3 flex items-center gap-4">
+      <SkinViewer {image} variant={variant as SkinVariant} width={130} height={180} />
+      <div class="flex min-w-0 flex-1 flex-col items-start gap-3">
+        <div class="w-full">
+          <TextField label={t('skins.name')} maxlength={64} bind:value={name} />
+        </div>
+        <Tabs
+          label={t('skins.model')}
+          tabs={[
+            { id: 'classic', label: t('skins.classic') },
+            { id: 'slim', label: t('skins.slim') },
+          ]}
+          bind:selected={variant}
+        />
       </div>
     </div>
   {/if}
