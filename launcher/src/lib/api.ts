@@ -15,6 +15,7 @@ import type {
   SearchHit,
   DeviceCode,
   GameVersion,
+  HorizonStatus,
   Instance,
   InstanceSetup,
   Loader,
@@ -117,3 +118,6 @@ export const resetSkin = (accountId: string) => invoke<void>('skin_reset', { acc
 export const listCapes = (accountId: string) => invoke<Cape[]>('capes_list', { accountId });
 export const selectCape = (accountId: string, capeId: string | null) =>
   invoke<void>('cape_select', { accountId, capeId });
+
+export const horizonStatus = () => invoke<HorizonStatus>('horizon_status');
+export const updateHorizon = () => invoke<HorizonStatus>('horizon_update');

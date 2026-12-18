@@ -182,3 +182,9 @@ export interface Cape {
   image: string;
   active: boolean;
 }
+
+export interface HorizonStatus {
+  /** `game` is started directly; `launcher` is Horizon's own launcher. */
+  channel: 'game' | 'launcher';
+  version: string | null;
+}

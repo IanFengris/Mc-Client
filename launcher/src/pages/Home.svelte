@@ -1,5 +1,6 @@
 <!-- The big play screen: pick an instance, press PLAY, or jump back into a recent one. -->
 <script lang="ts">
+  import HorizonInfo from '../components/HorizonInfo.svelte';
   import PlayButton from '../components/PlayButton.svelte';
   import Badge from '../components/ui/Badge.svelte';
   import Button from '../components/ui/Button.svelte';
@@ -32,6 +33,7 @@
         <h1 class="max-w-full truncate text-4xl">{selected.name}</h1>
         <p class="text-(--muted)">{describe(selected)}</p>
         <PlayButton instance={selected} large />
+        {#if selected.kind === 'rust'}<HorizonInfo instance={selected} />{/if}
         <Select
           aria-label={t('nav.instances')}
           value={selected.id}

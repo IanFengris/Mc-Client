@@ -6,6 +6,7 @@ mod client_mod;
 mod commands;
 mod content;
 mod error;
+mod horizon;
 mod http;
 mod instance;
 mod launch;
@@ -73,6 +74,8 @@ pub fn run() {
             commands::skins::skin_reset,
             commands::skins::capes_list,
             commands::skins::cape_select,
+            commands::horizon::horizon_status,
+            commands::horizon::horizon_update,
         ])
         .run(tauri::generate_context!());
 

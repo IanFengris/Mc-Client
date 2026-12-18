@@ -8,4 +8,6 @@ Turns an instance into a running game.
 4. `args.rs`: build the command line.
 5. `process.rs`: start the game and forward its log (`log_parser.rs`).
 
+Rust instances go through `horizon/`, which reuses `process.rs`.
+
 `forge.rs` runs Forge's installer. `rules.rs` decides which entries apply to this system.

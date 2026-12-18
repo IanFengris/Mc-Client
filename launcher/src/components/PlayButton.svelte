@@ -15,14 +15,11 @@
     variant={active ? 'danger' : 'primary'}
     icon={active ? 'x' : 'play'}
     {large}
-    disabled={instance.kind === 'rust'}
     onclick={() => (active ? stop(instance.id) : play(instance.id))}
   >
     {t(active ? 'game.stop' : 'home.play')}
   </Button>
-  {#if instance.kind === 'rust'}
-    <span class="text-xs text-(--muted)">{t('game.rustSoon')}</span>
-  {:else if active && status.state === 'preparing'}
+  {#if active && status.state === 'preparing'}
     <span class="text-xs" role="status">
       {t(`game.stage.${status.stage || 'account'}`)}
       {#if status.total > 0}{status.done}/{status.total}{/if}

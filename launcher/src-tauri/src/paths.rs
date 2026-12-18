@@ -88,6 +88,11 @@ impl Paths {
         self.root().join("skins")
     }
 
+    /// Downloaded Horizon builds and what Rust instances prepare from them.
+    pub fn horizon_dir(&self) -> PathBuf {
+        self.root().join("horizon")
+    }
+
     pub fn accounts_file(&self) -> PathBuf {
         self.root().join(ACCOUNTS_FILE)
     }
