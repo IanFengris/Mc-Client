@@ -22,7 +22,7 @@ public final class ModuleGridScreen extends ModScreen {
     private static final int GAP = 4;
     private static final int GEAR_SIZE = 14;
     private static final int CONTROLS_WIDTH = ToggleSwitch.WIDTH + GAP + GEAR_SIZE;
-    private static final int KEY_WIDTH = 80;
+    private static final int KEY_WIDTH = 90;
     private static final int DONE_WIDTH = 80;
     private static final Component KEY_LABEL = Component.translatable("mcclient.menu.key");
 
